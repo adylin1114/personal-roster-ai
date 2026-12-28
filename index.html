@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202320">
-<title>Personal Roster AI · Flight Operations V10.2</title>
+<title>Personal Roster AI · Flight Operations V10.3</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,7 +127,7 @@ body{padding-bottom:92px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.2</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.3</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -319,10 +319,21 @@ $('analyse').addEventListener('click',async()=>{const file=$('pdfFile').files[0]
 // MONTHLY ROSTER: shift lookup is embedded from the supplied company shift table.
 let monthlyCodes=[];
 let monthlyYear=new Date().getFullYear(), monthlyMonth=new Date().getMonth()+1;
+function canonicalMonthlyCode(value){
+ const raw=String(value||"").trim().toUpperCase().replace(/[\s　]/g,"");
+ // Company roster wording: 保特 / 特休 are aliases of the canonical code 特.
+ if(raw.includes("保特")||raw.includes("特休")||raw==="特")return "特";
+ if(raw==="保持")return "特"; // common OCR confusion; normalize to the confirmed special-leave code.
+ if(raw==="OFF"||raw==="0FF"||raw==="OF")return "OFF";
+ if(raw==="休"||raw==="@")return raw;
+ if(["訓","公","投"].includes(raw))return raw;
+ return raw.replace(/[^A-Z0-9]/g,"");
+}
 function resolveMonthlyShift(code){
- const raw=String(code||"").trim().toUpperCase();
- if(!raw||raw==="@"||raw==="OFF"||raw==="休")return {display:"休",raw,time:"",hours:0,ot:0};
- if(raw==="保持"||raw==="特"||raw==="訓"||raw==="公")return {display:raw,raw,time:"",hours:0,ot:0};
+ const raw=canonicalMonthlyCode(code);
+ if(!raw||raw==="@"||raw==="OFF"||raw==="休")return {display:"休",raw,time:"",hours:0,ot:0,rest:true};
+ if(raw==="特")return {display:"特",raw,time:"",hours:0,ot:0,rest:true,specialLeave:true};
+ if(raw==="訓"||raw==="公"||raw==="投")return {display:raw,raw,time:"",hours:0,ot:0};
  const lookup=raw.startsWith("H")?"B"+raw.slice(1):raw;
  const times=SHIFT_LOOKUP[lookup];
  if(!times)return {display:raw,raw,time:"待確認",hours:0,ot:0,unknown:true};
@@ -345,15 +356,15 @@ function renderMonthly(){
   const r=resolveMonthlyShift(code);
   totalHours+=r.hours;totalOT+=r.ot;
   if(r.unknown)unknown.push(d);
-  html+=`<div class="month-day ${r.display==="休"?"rest":""}"><div class="daynum">${d}</div><input aria-label="${d}日班別代碼" data-day="${d}" value="${esc(r.display)}" maxlength="8"><div class="daytime">${esc(r.time||" ")}</div></div>`;
+  html+=`<div class="month-day ${r.rest?"rest":""}"><div class="daynum">${d}</div><input aria-label="${d}日班別代碼" data-day="${d}" value="${esc(r.display)}" maxlength="8"><div class="daytime">${esc(r.time||" ")}</div></div>`;
  }
  html+='</div><div class="month-actions"><button class="action" id="recalcMonth" type="button">UPDATE TOTALS</button></div>';
  cal.innerHTML=html;
  cal.querySelectorAll('input[data-day]').forEach(input=>input.addEventListener('change',()=>{
-  const d=Number(input.dataset.day);monthlyCodes[d-1]=input.value.trim().toUpperCase();
+  const d=Number(input.dataset.day);monthlyCodes[d-1]=canonicalMonthlyCode(input.value);
   const r=resolveMonthlyShift(monthlyCodes[d-1]);input.value=r.display;
   input.parentElement.querySelector('.daytime').textContent=r.time||" ";
-  input.parentElement.classList.toggle('rest',r.display==="休");renderMonthlySummary();
+  input.parentElement.classList.toggle('rest',!!r.rest);renderMonthlySummary();
  }));
  const recalc=$("recalcMonth");if(recalc)recalc.addEventListener('click',renderMonthly);
  renderMonthlySummary();
@@ -373,7 +384,8 @@ async function readMonthlyImage(){
  try{
   if(!window.Tesseract)throw new Error("OCR 元件尚未載入，請確認網路後重新整理。");
   await ensureShiftLookup();
-  worker=await Tesseract.createWorker("eng");
+  // English + Simplified Chinese OCR: English shift IDs remain readable, while Chinese leave marks such as 保特 are now recognized.
+  worker=await Tesseract.createWorker("eng+chi_sim");
   url=URL.createObjectURL(file);
   const img=new Image();img.src=url;await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;});
   const W=img.naturalWidth,H=img.naturalHeight;
@@ -461,7 +473,7 @@ async function readMonthlyImage(){
   if(ordered.length<daysInMonth)throw new Error("日期欄位有缺漏，無法可靠推算所有日期，請確認表頭完整入鏡。");
   // Use midpoints between actual date centers, not fixed 31 equal-width cells.
   monthlyCodes=[];
-  await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@特投保持訓公"});
+  await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@特休保持訓公投"});
   for(let day=1;day<=daysInMonth;day++){
    const cx=centers.get(day),prev=centers.get(day-1),next=centers.get(day+1);
    let left=prev!==undefined?(prev+cx)/2:cx-(next-cx)/2;
@@ -469,21 +481,26 @@ async function readMonthlyImage(){
    const cell=crop(left+1,rowTop+1,Math.max(2,right-left-2),Math.max(2,rowBottom-rowTop-2),8,true);
    const result=await worker.recognize(cell);
    let raw=String(result.data.text||"").trim().toUpperCase();
-   let code=norm(raw);
-   if(raw.includes("@")||code==="@")code="@";
-   else if(raw.includes("保特")||raw.includes("保特"))code="保特";
-   else if(raw.includes("投"))code="投";
-   else if(raw.includes("特"))code="特";
-   else if(raw.includes("保持"))code="保持";
-   else if(["OFF","0FF","OF"].includes(code))code="OFF";
-   else if(!/^[A-Z][A-Z0-9]{1,5}$/.test(code))code="";
+   let compact=raw.replace(/[\s　]/g,"");
+   let code="";
+   if(compact.includes("保特")||compact.includes("特休")||compact.includes("特"))code="特";
+   else if(compact.includes("@"))code="@";
+   else if(compact.includes("訓"))code="訓";
+   else if(compact.includes("公"))code="公";
+   else if(compact.includes("投"))code="投";
+   else {
+    code=norm(raw);
+    if(["OFF","0FF","OF"].includes(code))code="OFF";
+    else if(!/^[A-Z][A-Z0-9]{1,5}$/.test(code))code="";
+   }
    monthlyCodes.push(code);
    status.textContent="READING CELL "+day+" / "+daysInMonth;
   }
   renderMonthly();
   const blank=monthlyCodes.filter(x=>!x).length;
+  const specialLeave=monthlyCodes.filter(x=>x==="特").length;
   status.className="status good";
-  status.textContent=(nameWord?"BZTD132 + 許方綾 已雙重核對":"BZTD132 已找到；姓名需人工核對")+" / "+monthlyYear+"-"+String(monthlyMonth).padStart(2,"0")+" / "+blank+" CELLS NEED REVIEW_";
+  status.textContent=(nameWord?"BZTD132 + 許方綾 已雙重核對":"BZTD132 已找到；姓名需人工核對")+" / "+monthlyYear+"-"+String(monthlyMonth).padStart(2,"0")+" / 特休 "+specialLeave+" 日 / "+blank+" CELLS NEED REVIEW_";
  }catch(e){status.className="status warn";status.textContent="MONTHLY OCR ERROR · "+(e&&e.message?e.message:String(e));}
  finally{if(url)URL.revokeObjectURL(url);if(worker)await worker.terminate();button.disabled=false;}
 }

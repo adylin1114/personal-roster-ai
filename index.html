@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#202320">
 <title>Personal Roster AI · Flight Operations V8</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
@@ -23,35 +22,11 @@ main{max-width:760px;margin:auto;padding:16px 14px 40px}.hero{background:var(--p
 /* V8: corrected three-column staff parsing + original shift-code mapping + persistent local log */
 .hero{padding-top:17px}.hero h2{display:none}.hero-date{margin-top:4px!important}.hero-time{font-size:clamp(36px,10vw,50px);font-weight:700;margin:15px 0 10px}.hero-foot{display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:11px;padding-bottom:15px}.hero-foot #heroRole{grid-column:1/-1;color:var(--muted)}.hero-band{background:var(--lime);padding:9px 19px}.quicklinks{display:flex;gap:8px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}.quicklinks a{flex:0 0 auto;text-decoration:none;border:1px solid var(--line);border-radius:30px;padding:7px 11px;color:var(--lime);font:11px var(--mono);letter-spacing:.5px}.quicklinks a:active{background:#39472b}.upload-panel{padding:14px 16px}.upload-panel .hint{margin-bottom:9px}.upload-panel .action{padding:11px;margin-top:8px}.upload-panel .panel-head{margin-bottom:8px}#personal{margin-top:0}#personal .primary-time{font-size:clamp(27px,8vw,36px)}#personal .hint{margin-top:8px!important}.panel:not(.upload-panel){padding:15px}.panel-head{margin-bottom:10px}.navgrid,.navtile{display:none}
 @media(min-width:620px){main{padding-left:22px;padding-right:22px}.panel{padding:20px}.navtile{min-height:98px}}
-
-.bottom-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;background:#202320;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0005}
-.bottom-tabs .tab{appearance:none;background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 8px;font:700 10px var(--mono);letter-spacing:1px;min-height:52px}
-.bottom-tabs .tab.active{color:var(--lime)}
-.tab-icon{font-size:22px;line-height:1}
-body{padding-bottom:92px}
-#monthlyPage{max-width:760px;margin:0 auto;padding:16px 14px 110px}
-#monthlyPage[hidden],#dailyPage[hidden]{display:none!important}
-.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.month-day{min-width:0;background:#1b201b;border:1px solid var(--line);border-radius:8px;padding:7px 2px;text-align:center;min-height:66px}
-.month-day .daynum{font:700 11px var(--mono);color:var(--muted);margin-bottom:6px}
-.month-day input{width:100%;min-width:0;border:1px solid #46513f;border-radius:5px;background:#111611;color:var(--lime);font:700 10px var(--mono);text-align:center;padding:5px 0;text-transform:uppercase}
-.month-day .daytime{font:9px var(--mono);color:var(--muted);margin-top:4px;min-height:11px}
-.month-day.rest input{color:#a7aca2}
-.month-week{font:10px var(--mono);color:var(--muted);text-align:center;padding:5px 0}
-.month-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.month-stat{background:#1b201b;border:1px solid var(--line);border-radius:10px;padding:12px}
-.month-stat small{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.7px}
-.month-stat strong{display:block;color:var(--lime);font:700 22px var(--mono);margin-top:6px}
-.month-actions{display:flex;gap:8px;margin-top:12px}
-.month-actions button{flex:1}
-@media(min-width:620px){#monthlyPage{padding-left:22px;padding-right:22px}}
-
 </style>
 </head>
 <body>
 <div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V8</div></div></div>
 <main>
-<div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
 <section class="panel" id="personal"><div class="panel-head"><h3>MY SHIFT / TODAY</h3><span class="num">01</span></div><div class="empty">尚無派遣資料。首次匯入 PDF 後，資料會保存在這台 iPhone；下次開啟自動載入。</div></section>
 <nav class="quicklinks"><a href="#crew">CREW</a><a href="#flights">FLIGHT</a><a href="#duties">MY DUTY</a><a href="#supervision">CONTROL</a></nav>
@@ -62,32 +37,7 @@ body{padding-bottom:92px}
 <section class="panel" id="supervision"><div class="panel-head"><h3>SUPERVISION / CONTROL</h3><span class="num">05</span></div><div id="superResults" class="empty">等待分析。</div></section>
 <section class="panel"><div class="panel-head"><h3>DATA QUALITY / TRACE</h3><span class="num">QA</span></div><p class="hint">系統會保留原始列文字供核對。辨識不到或欄位不明時標示待確認，不會自行補人名。</p><div id="quality" class="empty">尚未分析。</div><div class="trace"><details><summary>PAGE 01 / POSITION TRACE</summary><pre id="trace1"></pre></details><details><summary>PAGE 02 / POSITION TRACE</summary><pre id="trace2"></pre></details></div></section>
 <div class="footer">PRIVATE DUTY RECORD · PROCESSED IN THIS BROWSER_</div>
-
-</div>
-<div id="monthlyPage" hidden>
-<section class="panel">
- <div class="panel-head"><h3>MONTHLY ROSTER / MY CALENDAR</h3><span class="num">06</span></div>
- <p class="hint">每月只需上傳一次當月班表圖片。系統內建完整班別對照表，不需要再次上傳 Excel。辨識後可逐日修正代碼。</p>
- <div class="filebox"><input id="monthlyImage" type="file" accept="image/*"></div>
- <button class="action" id="readMonthly">READ MONTHLY ROSTER / ANALYSE</button>
- <div class="status" id="monthlyStatus">AWAITING MONTHLY ROSTER IMAGE_</div>
-</section>
-<section class="panel">
- <div class="panel-head"><h3 id="monthTitle">MONTHLY CALENDAR</h3><span class="num">07</span></div>
- <div id="monthCalendar" class="empty">上傳當月班表後，這裡會顯示許方綾的個人月班表。</div>
- <div class="hint" style="margin-top:12px">代碼可點選修改。H 開頭班別以對應 B 開頭代碼查詢時間，但日曆保留原始 H 代碼。@ 與 OFF 顯示為「休」。</div>
-</section>
-<section class="panel">
- <div class="panel-head"><h3>MONTHLY FLIGHT SUMMARY</h3><span class="num">08</span></div>
- <div id="monthlySummary" class="empty">尚未載入月班表。</div>
-</section>
-</div>
 </main>
-<nav class="bottom-tabs" aria-label="Main pages">
- <button class="tab active" id="tabDaily" type="button"><span class="tab-icon">✈</span><span>DAILY DUTY</span></button>
- <button class="tab" id="tabMonthly" type="button"><span class="tab-icon">▦</span><span>MONTHLY ROSTER</span></button>
-</nav>
-
 <script>
 /* Personal Roster AI V4
    PDF layout is read by item coordinates. Page 2 RC is the column between CIQ and LD,
@@ -95,10 +45,6 @@ body{padding-bottom:92px}
 if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
 const $=id=>document.getElementById(id);
 const TARGET="許方綾";
-let SHIFT_LOOKUP={};
-const SHIFT_LOOKUP_GZIP="H4sIAAAAAAAC/3Xay64daQ4m1nepcQ/yKO89MylRl4kBFlNUyvCTGH73bmNrx44IeY0K4PczQO4zUbLW//Of//OX/+M///P/+s8vv/zPX375z//4zy9//X//+3//j/9djx/1X3/Uf/1R/+/t/bM+l/rfx3f+udWf77+e62+/HO/3Vn++/3apvx3v/73Vn++/X+rvjvd52es15/tb/fmdD+f6ac661Z/vP17qrzk/3erP958v9decX271H+/fHn+vt/vv/BY/6rf53/57e/+sz7n+2uvtn1v9+f7rpX7s9ba3+vP9t0v92Ovt31v9+f77pf7r8T7Pe53mfH+rP7/z4VJ/zVm3+vP9x0v9NeenW/35/vOl/przy63+4/27x9/r3f13fhc/6rf53/339v5Zn0v92OvdP7f68/3XS/3Y693e6s/33y71Y693/97qz/ffL/Xfjvd52es15/tb/fmdD5f6a8661Z/vP17qrzk/3erP958v9decX271H+9/ffy9fr3/zr/Gj/pt/l//e3v/rM+lfuz16z+3+vP910v92OvXvdWf779d6sdev/57qz/ff7/Ufz/e52Wv15zvb/Xndz5c6q8561Z/vv94qb/m/HSrP99/vtRfc3651X+8/+3x9/rt/jv/Fj/qt/l/++/t/bM+l/qx12//3OrP918v9WOv3/ZWf77/dqkfe/32763+fP/9Uv/jeJ+XvV5zvr/Vn9/5cKm/5qxb/fn+46X+mvPTrf58//lSf8355Vb/8f73x9/r9/vv/Hv8qN/m//2/t/fP+lzqx16//3OrP99/vdSPvX7fW/35/tulfuz1+7+3+vP990v9z+N9XvZ6zfn+Vn9+58Ol/pqzbvXn+4+X+mvOT7f68/3nS/0155db/cf7Px5/rz/uv/Mf8aN+m/+P/97eP+tzqR97/fHPrf58//VSP/b6Y2/15/tvl/qx1x//3urP998v9ePfvX/kZa/XnO9v9ed3PlzqrznrVn++/3ipv+b8dKs/33++1F9zfrnVf7z/8/H3+vP+O/8ZP+q3+f/87+39sz6X+rHXn//c6s/3Xy/1Y68/91Z/vv92qR97/fnvrf58//1SP/7d+2de9nrN+f5Wf37nw6X+mrNu9ef7j5f6a85Pt/rz/edL/TXnl1v9x/u/Hn+vv+6/81/xo36b/6//3t4/63OpH3v99c+t/nz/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cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC8H9nJgLwf2cmAvB/ZyYC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC9H9nJkL0f2cmQvR/ZyZC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC8L9rJgLwv2smAvC/ayYC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC9L9rJkL0v2smQvS/ayZC8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS8X9nJhLxf2cmEvF/ZyYS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS9X9nJlL1f2cmUvV/ZyZS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS8b9rJhLxv2smEvG/ayYS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS9b9rJlL1v2smUvW/ayZS8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC8D9jJgLwP2MmAvA/YyYC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC9D9jJkL0P2MmQvQ/YyZC8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS8T9jJhLxP2MmEvE/YyYS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/YyZS9T9jJlL1P2MmUvU/Yy///t5f/7vwDyAQSZZSIBAA==";
-async function ensureShiftLookup(){if(Object.keys(SHIFT_LOOKUP).length)return; if(!window.DecompressionStream)throw new Error("此 Safari 不支援內建班別資料解壓，請更新 iOS/Safari。");const bytes=Uint8Array.from(atob(SHIFT_LOOKUP_GZIP),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));SHIFT_LOOKUP=JSON.parse(await new Response(stream).text());}
-
 let lastAnalysis=null;
 // Page 1 is a three-block roster: left (SUPV/COUNTER/CIC), middle (B/G/LCO/RC), right (OIC/LCO/L/F/TKT).
 // Actual PDF page width is about 595pt. Each staff record (code/time/name/W-H)
@@ -201,104 +147,6 @@ async function loadSnapshot(){
  try{const raw=localStorage.getItem('personalRosterAI_v8')||localStorage.getItem('personalRosterAI_v7')||localStorage.getItem('personalRosterAI_v6')||localStorage.getItem('personalRosterAI_v5');return raw?JSON.parse(raw):null;}catch(e){return null;}
 }
 $('analyse').addEventListener('click',async()=>{const file=$('pdfFile').files[0];if(!file)return;$('analyse').disabled=true;$('status').className='status';$('status').textContent='READING PDF / DECODING STAFF BLOCKS_';try{if(!window.pdfjsLib)throw new Error('PDF reader library did not load. Please check internet connection.');const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pages=[];for(let n=1;n<=pdf.numPages;n++)pages.push(await extractPage(await pdf.getPage(n)));const page1=pages[0]||[],page2=pages[1]||[];renderRoster(page1,page2,pdf.numPages,file.name,false);const snapshot={version:8,savedAt:new Date().toISOString(),fileName:file.name,pageCount:pdf.numPages,page1,page2};await saveSnapshot(snapshot);$('status').textContent+=' / SAVED ON THIS IPHONE UNTIL NEXT PDF_';}catch(e){$('status').className='status warn';$('status').textContent='ANALYSIS / SAVE ERROR · '+e.message;}finally{$('analyse').disabled=false;}});
-
-// MONTHLY ROSTER: shift lookup is embedded from the supplied company shift table.
-let monthlyCodes=[];
-let monthlyYear=new Date().getFullYear(), monthlyMonth=new Date().getMonth()+1;
-function resolveMonthlyShift(code){
- const raw=String(code||"").trim().toUpperCase();
- if(!raw||raw==="@"||raw==="OFF"||raw==="休")return {display:"休",raw,time:"",hours:0,ot:0};
- if(raw==="保持"||raw==="特"||raw==="訓"||raw==="公")return {display:raw,raw,time:"",hours:0,ot:0};
- const lookup=raw.startsWith("H")?"B"+raw.slice(1):raw;
- const times=SHIFT_LOOKUP[lookup];
- if(!times)return {display:raw,raw,time:"待確認",hours:0,ot:0,unknown:true};
- const [a,b]=times.map(t=>{const [h,m]=t.split(":").map(Number);return h*60+m;});
- let mins=b-a;if(mins<0)mins+=1440;
- return {display:raw,raw,time:times[0]+"–"+times[1],hours:mins/60,ot:Math.max(0,mins-480)/60};
-}
-function renderMonthly(){
- const cal=$("monthCalendar"),sum=$("monthlySummary");
- if(!monthlyCodes.length){cal.innerHTML='<div class="empty">上傳當月班表後，這裡會顯示許方綾的個人月班表。</div>';sum.innerHTML='<div class="empty">尚未載入月班表。</div>';return;}
- $("monthTitle").textContent=monthlyYear+" / "+String(monthlyMonth).padStart(2,"0")+" MONTHLY ROSTER";
- const first=new Date(monthlyYear,monthlyMonth-1,1).getDay();
- const total=new Date(monthlyYear,monthlyMonth,0).getDate();
- const week=["SUN","MON","TUE","WED","THU","FRI","SAT"];
- let html='<div class="month-grid">'+week.map(x=>'<div class="month-week">'+x+'</div>').join('');
- for(let i=0;i<first;i++)html+='<div></div>';
- let totalHours=0,totalOT=0,unknown=[];
- for(let d=1;d<=total;d++){
-  const code=monthlyCodes[d-1]||"";
-  const r=resolveMonthlyShift(code);
-  totalHours+=r.hours;totalOT+=r.ot;
-  if(r.unknown)unknown.push(d);
-  html+=`<div class="month-day ${r.display==="休"?"rest":""}"><div class="daynum">${d}</div><input aria-label="${d}日班別代碼" data-day="${d}" value="${esc(r.display)}" maxlength="8"><div class="daytime">${esc(r.time||" ")}</div></div>`;
- }
- html+='</div><div class="month-actions"><button class="action" id="recalcMonth" type="button">UPDATE TOTALS</button></div>';
- cal.innerHTML=html;
- cal.querySelectorAll('input[data-day]').forEach(input=>input.addEventListener('change',()=>{
-  const d=Number(input.dataset.day);monthlyCodes[d-1]=input.value.trim().toUpperCase();
-  const r=resolveMonthlyShift(monthlyCodes[d-1]);input.value=r.display;
-  input.parentElement.querySelector('.daytime').textContent=r.time||" ";
-  input.parentElement.classList.toggle('rest',r.display==="休");renderMonthlySummary();
- }));
- const recalc=$("recalcMonth");if(recalc)recalc.addEventListener('click',renderMonthly);
- renderMonthlySummary();
-}
-function renderMonthlySummary(){
- let totalHours=0,totalOT=0,unknown=[];
- monthlyCodes.forEach((c,i)=>{const r=resolveMonthlyShift(c);totalHours+=r.hours;totalOT+=r.ot;if(r.unknown)unknown.push((i+1)+"日 "+c);});
- $("monthlySummary").innerHTML=`<div class="month-stat-grid"><div class="month-stat"><small>TOTAL WORK HOURS</small><strong>${totalHours.toFixed(1)} H</strong></div><div class="month-stat"><small>TOTAL OVERTIME</small><strong>${totalOT.toFixed(1)} H</strong></div></div><div class="hint" style="margin-top:12px">依每日班別表計算；跨午夜已納入，休假日為 0 小時。加班為每日超過 8 小時的部分。${unknown.length?'<br><span class="warning">待確認代碼：'+esc(unknown.join('、'))+'</span>':'<br>所有班別代碼均已找到對照。'}</div>`;
- try{localStorage.setItem('personalRosterAI_monthly',JSON.stringify({year:monthlyYear,month:monthlyMonth,codes:monthlyCodes}));}catch(e){}
-}
-async function readMonthlyImage(){
- const file=$("monthlyImage").files[0];if(!file)return;
- const status=$("monthlyStatus"),button=$("readMonthly");
- button.disabled=true;status.className="status";status.textContent="OCR / LOCATING EMPLOYEE BZTD132_";
- let worker;
- try{
-  if(!window.Tesseract)throw new Error("OCR library 尚未載入，請確認網路後重新整理。");
-  await ensureShiftLookup();
-  worker=await Tesseract.createWorker("eng");
-  const url=URL.createObjectURL(file);
-  const full=await worker.recognize(url);
-  const words=full.data.words||[];
-  let target=words.find(w=>w.text.toUpperCase().replace(/[^A-Z0-9]/g,"").includes("BZTD132"));
-  if(!target)throw new Error("圖片中找不到員工編號 BZTD132。請上傳完整、清晰的月班表圖片。");
-  const img=new Image();img.src=url;await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;});
-  const scaleX=img.naturalWidth/full.data.width,scaleY=img.naturalHeight/full.data.height;
-  const cy=(target.bbox.y0+target.bbox.y1)/2*scaleY;
-  const rowH=Math.max(16,img.naturalHeight*0.031);
-  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
-  const startX=img.naturalWidth*0.103,endX=img.naturalWidth*0.969,cellW=(endX-startX)/31;
-  monthlyCodes=[];
-  for(let d=0;d<31;d++){
-   const sx=Math.max(0,startX+d*cellW+cellW*.06),sw=cellW*.88;
-   const sy=Math.max(0,cy-rowH*.58),sh=Math.min(img.naturalHeight-sy,rowH*1.16);
-   canvas.width=Math.ceil(sw*2.2);canvas.height=Math.ceil(sh*2.2);
-   ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.drawImage(img,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
-   const result=await worker.recognize(canvas,{});
-   let code=(result.data.text||"").toUpperCase().replace(/[^A-Z0-9@特保持訓公]/g,"").trim();
-   if(code==="0FF"||code==="0F")code="OFF";
-   if(code==="")code="";
-   monthlyCodes.push(code);
-   status.textContent="READING DAY "+(d+1)+" / 31";
-  }
-  const titleText=(full.data.text||"");
-  const ym=titleText.match(/(20\d{2})\s*年?\s*(\d{1,2})\s*月/);
-  if(ym){monthlyYear=Number(ym[1]);monthlyMonth=Number(ym[2]);}
-  else{const fileDate=file.name.match(/(20\d{2})[-_年]?(\d{1,2})/);if(fileDate){monthlyYear=Number(fileDate[1]);monthlyMonth=Number(fileDate[2]);}}
-  const daysInMonth=new Date(monthlyYear,monthlyMonth,0).getDate();monthlyCodes=monthlyCodes.slice(0,daysInMonth);
-  renderMonthly();status.className="status good";status.textContent="MONTHLY ROSTER READ / "+monthlyYear+"-"+String(monthlyMonth).padStart(2,"0")+" / PLEASE VERIFY OCR CODES_";
-  URL.revokeObjectURL(url);
- }catch(e){status.className="status warn";status.textContent="MONTHLY OCR ERROR · "+e.message;}
- finally{if(worker)await worker.terminate();button.disabled=false;}
-}
-$("readMonthly").addEventListener("click",readMonthlyImage);
-$("tabDaily").addEventListener("click",()=>{ $("dailyPage").hidden=false;$("monthlyPage").hidden=true;$("tabDaily").classList.add("active");$("tabMonthly").classList.remove("active");window.scrollTo(0,0);});
-$("tabMonthly").addEventListener("click",()=>{ $("dailyPage").hidden=true;$("monthlyPage").hidden=false;$("tabMonthly").classList.add("active");$("tabDaily").classList.remove("active");window.scrollTo(0,0);});
-try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;renderMonthly();}}catch(e){}
-
 (async()=>{try{const saved=await loadSnapshot();if(saved&&Array.isArray(saved.page1)&&Array.isArray(saved.page2)){renderRoster(saved.page1,saved.page2,saved.pageCount||2,saved.fileName||'',true);if(saved.version!==8){try{await saveSnapshot({...saved,version:8});}catch(e){}}$('status').textContent='LOCAL LOG RESTORED / '+(saved.fileName||'SAVED ROSTER')+' / REUPLOAD ONLY TO UPDATE_';}}catch(e){$('status').className='status warn';$('status').textContent='SAVED LOG COULD NOT BE RESTORED / '+e.message;}})();
 </script>
 </body>

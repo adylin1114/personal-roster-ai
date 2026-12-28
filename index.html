@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202320">
-<title>Personal Roster AI · Flight Operations V8.3</title>
+<title>Personal Roster AI · Flight Operations V10</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +24,7 @@ main{max-width:760px;margin:auto;padding:16px 14px 40px}.hero{background:var(--p
 .hero{padding-top:17px}.hero h2{display:none}.hero-date{margin-top:4px!important}.hero-time{font-size:clamp(36px,10vw,50px);font-weight:700;margin:15px 0 10px}.hero-foot{display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:11px;padding-bottom:15px}.hero-foot #heroRole{grid-column:1/-1;color:var(--muted)}.hero-band{background:var(--lime);padding:9px 19px}.quicklinks{display:flex;gap:8px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}.quicklinks a{flex:0 0 auto;text-decoration:none;border:1px solid var(--line);border-radius:30px;padding:7px 11px;color:var(--lime);font:11px var(--mono);letter-spacing:.5px}.quicklinks a:active{background:#39472b}.upload-panel{padding:14px 16px}.upload-panel .hint{margin-bottom:9px}.upload-panel .action{padding:11px;margin-top:8px}.upload-panel .panel-head{margin-bottom:8px}#personal{margin-top:0}#personal .primary-time{font-size:clamp(27px,8vw,36px)}#personal .hint{margin-top:8px!important}.panel:not(.upload-panel){padding:15px}.panel-head{margin-bottom:10px}.navgrid,.navtile{display:none}
 @media(min-width:620px){main{padding-left:22px;padding-right:22px}.panel{padding:20px}.navtile{min-height:98px}}
 
-.bottom-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;background:#202320;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0005}
+.bottom-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#202320;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0005}
 .bottom-tabs .tab{appearance:none;background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 8px;font:700 10px var(--mono);letter-spacing:1px;min-height:52px}
 .bottom-tabs .tab.active{color:var(--lime)}
 .tab-icon{font-size:22px;line-height:1}
@@ -46,10 +46,27 @@ body{padding-bottom:92px}
 .month-actions button{flex:1}
 @media(min-width:620px){#monthlyPage{padding-left:22px;padding-right:22px}}
 
+
+#overtimePage{max-width:760px;margin:0 auto;padding:16px 14px 110px}
+#overtimePage[hidden]{display:none!important}
+.ot-total{background:#1b201b;border:1px solid var(--line);border-radius:13px;padding:17px;margin:10px 0 14px}
+.ot-total small{display:block;color:var(--muted);font:11px var(--mono);letter-spacing:1px}
+.ot-total strong{display:block;color:var(--lime);font:700 clamp(27px,8vw,38px) var(--mono);margin-top:8px}
+.ot-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ot-field label{display:block;color:var(--muted);font:11px var(--mono);margin:0 0 6px}
+.ot-field input{width:100%;min-width:0;border:1px solid #46513f;border-radius:9px;background:#111611;color:var(--ink);padding:12px;font-size:16px}
+.ot-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ot-quick button,.ot-secondary{border:1px solid var(--line);border-radius:9px;background:#2d322d;color:var(--ink);padding:10px 6px;font:12px var(--mono)}
+.ot-quick button:active,.ot-secondary:active{border-color:var(--lime);color:var(--lime)}
+.ot-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.ot-entry-main{min-width:0}.ot-entry-date{font:12px var(--mono);color:var(--muted)}.ot-entry-duration{font:700 16px var(--mono);color:var(--lime);margin-top:4px}.ot-entry-actions{display:flex;gap:6px}.ot-entry-actions button{border:1px solid var(--line);border-radius:7px;background:#2d322d;color:var(--muted);padding:7px 9px;font-size:11px}
+.ot-monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.ot-monthbar button{border:1px solid var(--line);border-radius:8px;background:#2d322d;color:var(--lime);padding:8px 12px;font-size:16px}
+@media(min-width:620px){#overtimePage{padding-left:22px;padding-right:22px}}
+
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V8.3</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -82,10 +99,39 @@ body{padding-bottom:92px}
  <div id="monthlySummary" class="empty">尚未載入月班表。</div>
 </section>
 </div>
+<div id="overtimePage" hidden>
+ <section class="panel">
+  <div class="panel-head"><h3>ACTUAL OVERTIME / 實際加班</h3><span class="num">09</span></div>
+  <p class="hint">只統計你手動登記的實際加班時間，不會混入 Monthly Roster 的班別推算加班。</p>
+  <div class="ot-monthbar"><button id="otPrevMonth" type="button" aria-label="上一個月">‹</button><strong class="mono" id="otMonthLabel">MONTH</strong><button id="otNextMonth" type="button" aria-label="下一個月">›</button></div>
+  <div class="ot-total"><small>MONTHLY ACTUAL OVERTIME</small><strong id="otMonthTotal">0 小時 0 分鐘</strong><small id="otMonthCount" style="margin-top:7px">0 筆紀錄</small></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h3 id="otFormTitle">＋ ADD OVERTIME</h3><span class="num">INPUT</span></div>
+  <div class="ot-form-grid">
+   <div class="ot-field" style="grid-column:1/-1"><label for="otDate">DATE / 日期</label><input id="otDate" type="date"></div>
+   <div class="ot-field"><label for="otHours">HOURS / 小時</label><input id="otHours" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="0"></div>
+   <div class="ot-field"><label for="otMinutes">MINUTES / 分鐘</label><input id="otMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="15"></div>
+  </div>
+  <div class="ot-quick" aria-label="快速輸入分鐘">
+   <button type="button" data-ot-min="10">＋10 MIN</button><button type="button" data-ot-min="15">＋15 MIN</button><button type="button" data-ot-min="20">＋20 MIN</button>
+   <button type="button" data-ot-min="30">＋30 MIN</button><button type="button" data-ot-min="45">＋45 MIN</button><button type="button" data-ot-min="60">＋1 HOUR</button>
+  </div>
+  <button class="action" id="otSave" type="button">SAVE OVERTIME</button>
+  <button class="ot-secondary" id="otCancelEdit" type="button" style="display:none;width:100%;margin-top:8px">CANCEL EDIT</button>
+  <div class="status" id="otStatus">輸入日期及加班時間後儲存。可補登過去日期。</div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h3>OVERTIME HISTORY / 紀錄</h3><span class="num" id="otHistoryCount">00</span></div>
+  <div id="otHistory" class="empty">目前月份尚無實際加班紀錄。</div>
+ </section>
+ <div class="footer">ACTUAL OVERTIME · MANUAL RECORDS ONLY_</div>
+</div>
 </main>
 <nav class="bottom-tabs" aria-label="Main pages">
  <button class="tab active" id="tabDaily" type="button"><span class="tab-icon">✈</span><span>DAILY DUTY</span></button>
  <button class="tab" id="tabMonthly" type="button"><span class="tab-icon">▦</span><span>MONTHLY ROSTER</span></button>
+ <button class="tab" id="tabOvertime" type="button"><span class="tab-icon">◷</span><span>OVERTIME</span></button>
 </nav>
 
 <script>
@@ -374,9 +420,60 @@ async function readMonthlyImage(){
  finally{if(url)URL.revokeObjectURL(url);if(worker)await worker.terminate();button.disabled=false;}
 }
 $("readMonthly").addEventListener("click",readMonthlyImage);
-$("tabDaily").addEventListener("click",()=>{ $("dailyPage").hidden=false;$("monthlyPage").hidden=true;$("tabDaily").classList.add("active");$("tabMonthly").classList.remove("active");window.scrollTo(0,0);});
-$("tabMonthly").addEventListener("click",()=>{ $("dailyPage").hidden=true;$("monthlyPage").hidden=false;$("tabMonthly").classList.add("active");$("tabDaily").classList.remove("active");window.scrollTo(0,0);});
+function showMainTab(which){
+ const pages={daily:"dailyPage",monthly:"monthlyPage",overtime:"overtimePage"};
+ const tabs={daily:"tabDaily",monthly:"tabMonthly",overtime:"tabOvertime"};
+ Object.entries(pages).forEach(([key,id])=>$(id).hidden=key!==which);
+ Object.entries(tabs).forEach(([key,id])=>$(id).classList.toggle("active",key===which));
+ window.scrollTo(0,0);
+}
+$("tabDaily").addEventListener("click",()=>showMainTab("daily"));
+$("tabMonthly").addEventListener("click",()=>showMainTab("monthly"));
+$("tabOvertime").addEventListener("click",()=>showMainTab("overtime"));
 try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;renderMonthly();}}catch(e){}
+
+// V10 ACTUAL OVERTIME: manual entries only; stored separately from roster-derived overtime.
+const OT_STORAGE_KEY="personalRosterAI_actualOvertime_v10";
+let overtimeEntries=[];
+let overtimeViewYear=new Date().getFullYear(),overtimeViewMonth=new Date().getMonth()+1;
+let overtimeEditingId=null;
+const localISODate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+function loadOvertimeEntries(){try{const v=JSON.parse(localStorage.getItem(OT_STORAGE_KEY)||"[]");overtimeEntries=Array.isArray(v)?v.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isInteger(x.minutes)&&x.minutes>0):[];}catch(e){overtimeEntries=[];}}
+function saveOvertimeEntries(){localStorage.setItem(OT_STORAGE_KEY,JSON.stringify(overtimeEntries));}
+function formatMinutes(total){const h=Math.floor(total/60),m=total%60;return `${h} 小時 ${m} 分鐘`;}
+function renderOvertime(){
+ const monthKey=`${overtimeViewYear}-${String(overtimeViewMonth).padStart(2,"0")}`;
+ const list=overtimeEntries.filter(x=>x.date.startsWith(monthKey)).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+ const total=list.reduce((sum,x)=>sum+x.minutes,0);
+ $("otMonthLabel").textContent=`${overtimeViewYear} / ${String(overtimeViewMonth).padStart(2,"0")}`;
+ $("otMonthTotal").textContent=formatMinutes(total);
+ $("otMonthCount").textContent=`${list.length} 筆實際加班紀錄 · ${total} 分鐘`;
+ $("otHistoryCount").textContent=String(list.length).padStart(2,"0");
+ if(!list.length){$("otHistory").innerHTML='<div class="empty">目前月份尚無實際加班紀錄。</div>';return;}
+ $("otHistory").innerHTML=list.map(x=>`<div class="ot-entry"><div class="ot-entry-main"><div class="ot-entry-date">${x.date.replaceAll("-"," / ")}</div><div class="ot-entry-duration">${formatMinutes(x.minutes)}</div></div><div class="ot-entry-actions"><button type="button" data-ot-edit="${x.id}">EDIT</button><button type="button" data-ot-delete="${x.id}">DELETE</button></div></div>`).join("");
+ $("otHistory").querySelectorAll("[data-ot-edit]").forEach(b=>b.addEventListener("click",()=>editOvertime(b.dataset.otEdit)));
+ $("otHistory").querySelectorAll("[data-ot-delete]").forEach(b=>b.addEventListener("click",()=>deleteOvertime(b.dataset.otDelete)));
+}
+function resetOvertimeForm(){overtimeEditingId=null;$("otDate").value=localISODate();$("otHours").value="";$("otMinutes").value="";$("otFormTitle").textContent="＋ ADD OVERTIME";$("otSave").textContent="SAVE OVERTIME";$("otCancelEdit").style.display="none";}
+function editOvertime(id){const x=overtimeEntries.find(v=>v.id===id);if(!x)return;overtimeEditingId=id;$("otDate").value=x.date;$("otHours").value=Math.floor(x.minutes/60);$("otMinutes").value=x.minutes%60;$("otFormTitle").textContent="EDIT OVERTIME";$("otSave").textContent="UPDATE OVERTIME";$("otCancelEdit").style.display="block";$("otStatus").textContent="正在編輯紀錄，儲存後會更新原紀錄。";window.scrollTo(0,0);}
+function deleteOvertime(id){const x=overtimeEntries.find(v=>v.id===id);if(!x)return;if(!confirm(`確定刪除 ${x.date} 的 ${formatMinutes(x.minutes)} 紀錄？`))return;overtimeEntries=overtimeEntries.filter(v=>v.id!==id);try{saveOvertimeEntries();renderOvertime();$("otStatus").textContent="紀錄已刪除。";}catch(e){$("otStatus").textContent="儲存失敗：請檢查 Safari 網站儲存空間。";}}
+function saveOvertimeForm(){
+ const date=$("otDate").value;const hs=$("otHours").value.trim();const ms=$("otMinutes").value.trim();
+ const hours=hs===""?0:Number(hs),mins=ms===""?0:Number(ms);
+ if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)){ $("otStatus").textContent="請選擇有效日期。";return; }
+ if(!Number.isInteger(hours)||hours<0||hours>99||!Number.isInteger(mins)||mins<0||mins>59){ $("otStatus").textContent="小時請輸入 0–99 的整數，分鐘請輸入 0–59 的整數。";return; }
+ const total=hours*60+mins;if(total<=0){$("otStatus").textContent="加班時間需大於 0 分鐘。";return;}
+ const entry={id:overtimeEditingId||`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,date,minutes:total,createdAt:Date.now()};
+ if(overtimeEditingId){const i=overtimeEntries.findIndex(x=>x.id===overtimeEditingId);if(i>=0)overtimeEntries[i]=entry;else overtimeEntries.push(entry);}else overtimeEntries.push(entry);
+ try{saveOvertimeEntries();overtimeViewYear=Number(date.slice(0,4));overtimeViewMonth=Number(date.slice(5,7));resetOvertimeForm();renderOvertime();$("otStatus").textContent=`已儲存：${date} · ${formatMinutes(total)}。`;}
+ catch(e){$("otStatus").textContent="儲存失敗：Safari 可能無法使用本機儲存空間，請確認非私人瀏覽模式。";}
+}
+$("otSave").addEventListener("click",saveOvertimeForm);
+$("otCancelEdit").addEventListener("click",()=>{resetOvertimeForm();$("otStatus").textContent="已取消編輯。";});
+document.querySelectorAll("[data-ot-min]").forEach(b=>b.addEventListener("click",()=>{const add=Number(b.dataset.otMin);const current=(Number($("otHours").value)||0)*60+(Number($("otMinutes").value)||0);const next=current+add;$("otHours").value=Math.floor(next/60)||"";$("otMinutes").value=next%60||"";}));
+$("otPrevMonth").addEventListener("click",()=>{overtimeViewMonth--;if(overtimeViewMonth<1){overtimeViewMonth=12;overtimeViewYear--;}renderOvertime();});
+$("otNextMonth").addEventListener("click",()=>{overtimeViewMonth++;if(overtimeViewMonth>12){overtimeViewMonth=1;overtimeViewYear++;}renderOvertime();});
+loadOvertimeEntries();$("otDate").value=localISODate();renderOvertime();
 
 (async()=>{try{const saved=await loadSnapshot();if(saved&&Array.isArray(saved.page1)&&Array.isArray(saved.page2)){renderRoster(saved.page1,saved.page2,saved.pageCount||2,saved.fileName||'',true);if(saved.version!==8){try{await saveSnapshot({...saved,version:8});}catch(e){}}$('status').textContent='LOCAL LOG RESTORED / '+(saved.fileName||'SAVED ROSTER')+' / REUPLOAD ONLY TO UPDATE_';}}catch(e){$('status').className='status warn';$('status').textContent='SAVED LOG COULD NOT BE RESTORED / '+e.message;}})();
 </script>

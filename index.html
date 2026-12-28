@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202320">
-<title>Personal Roster AI · Flight Operations V10</title>
+<title>Personal Roster AI · Flight Operations V10.2</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,24 +49,85 @@ body{padding-bottom:92px}
 
 #overtimePage{max-width:760px;margin:0 auto;padding:16px 14px 110px}
 #overtimePage[hidden]{display:none!important}
-.ot-total{background:#1b201b;border:1px solid var(--line);border-radius:13px;padding:17px;margin:10px 0 14px}
-.ot-total small{display:block;color:var(--muted);font:11px var(--mono);letter-spacing:1px}
-.ot-total strong{display:block;color:var(--lime);font:700 clamp(27px,8vw,38px) var(--mono);margin-top:8px}
-.ot-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.ot-field label{display:block;color:var(--muted);font:11px var(--mono);margin:0 0 6px}
-.ot-field input{width:100%;min-width:0;border:1px solid #46513f;border-radius:9px;background:#111611;color:var(--ink);padding:12px;font-size:16px}
-.ot-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.ot-quick button,.ot-secondary{border:1px solid var(--line);border-radius:9px;background:#2d322d;color:var(--ink);padding:10px 6px;font:12px var(--mono)}
-.ot-quick button:active,.ot-secondary:active{border-color:var(--lime);color:var(--lime)}
-.ot-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
-.ot-entry-main{min-width:0}.ot-entry-date{font:12px var(--mono);color:var(--muted)}.ot-entry-duration{font:700 16px var(--mono);color:var(--lime);margin-top:4px}.ot-entry-actions{display:flex;gap:6px}.ot-entry-actions button{border:1px solid var(--line);border-radius:7px;background:#2d322d;color:var(--muted);padding:7px 9px;font-size:11px}
-.ot-monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.ot-monthbar button{border:1px solid var(--line);border-radius:8px;background:#2d322d;color:var(--lime);padding:8px 12px;font-size:16px}
+#overtimePage .ot-console{position:relative;overflow:hidden;background:linear-gradient(145deg,#222922 0%,#171d19 72%);border:1px solid #56604d;border-radius:20px;padding:17px;margin:0 0 13px;box-shadow:inset 0 1px 0 #ffffff0a,0 12px 28px #0002}
+#overtimePage .ot-console:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(0deg,transparent 0 19px,#a7ac9210 20px),linear-gradient(90deg,transparent 49.8%,#a7ac920c 50%,transparent 50.2%)}
+#overtimePage .ot-console>*{position:relative;z-index:1}
+#overtimePage .ot-console-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #56604d;padding-bottom:12px;margin-bottom:14px}
+#overtimePage .ot-brand{font:700 12px var(--mono);letter-spacing:1.8px;color:var(--lime)}
+#overtimePage .ot-subbrand{font:10px var(--mono);color:var(--muted);letter-spacing:.7px;margin-top:4px}
+#overtimePage .ot-status{font:10px var(--mono);color:var(--lime);border:1px solid #64734c;border-radius:30px;padding:6px 8px;white-space:nowrap}
+#overtimePage .ot-monthbar{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:10px;margin:0 0 12px}
+#overtimePage .ot-monthbar strong{text-align:center;color:var(--muted);font:12px var(--mono);letter-spacing:1.4px}
+#overtimePage .ot-monthbar button{width:40px;height:36px;border:1px solid var(--line);border-radius:8px;background:#2d322d;color:var(--lime);font:18px var(--mono)}
+#overtimePage .ot-readout{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:10px;background:#111713;border:1px solid #46513f;border-radius:14px;padding:15px 13px;box-shadow:inset 0 0 18px #0005}
+#overtimePage .ot-readout small{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:1.1px;line-height:1.5}
+#overtimePage .ot-total strong{display:block;color:var(--lime);font:700 clamp(25px,7.5vw,37px) var(--mono);letter-spacing:-1px;margin:7px 0 5px;text-shadow:0 0 13px #c8f16925;overflow-wrap:anywhere}
+#overtimePage .ot-total .ot-count{font:10px var(--mono);color:var(--muted)}
+#overtimePage .ot-gauge{width:86px;height:86px;border:1px solid #59634d;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#283126 0 48%,#171d19 50% 100%);box-shadow:inset 0 0 0 5px #ffffff05,0 0 0 4px #ffffff05}
+#overtimePage .ot-gauge:before{content:"";position:absolute;inset:7px;border:1px dashed #758260;border-radius:50%}
+#overtimePage .ot-gauge:after{content:"";position:absolute;width:2px;height:25px;background:var(--lime);top:12px;left:41px;transform:rotate(34deg);transform-origin:bottom center;box-shadow:0 0 6px #c8f16966}
+#overtimePage .ot-gauge span{font:700 10px var(--mono);color:var(--lime);margin-top:25px;z-index:1}
+#overtimePage .ot-panel{background:linear-gradient(155deg,#242a24,#202520);border:1px solid var(--line);border-radius:17px;padding:16px;margin:0 0 12px;box-shadow:inset 0 1px 0 #ffffff08}
+#overtimePage .ot-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#overtimePage .ot-panel-head h3{font:700 13px var(--mono);letter-spacing:1.1px;margin:0}
+#overtimePage .ot-panel-index{font:11px var(--mono);color:var(--lime);letter-spacing:1px}
+#overtimePage .ot-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#overtimePage .ot-field{min-width:0}
+#overtimePage .ot-field label{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.8px;margin:0 0 7px}
+#overtimePage .ot-field input{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:52px;border:1px solid #526047;border-radius:10px;background:#111713;color:var(--ink);padding:0 12px;font-size:16px;line-height:normal;outline:none;-webkit-appearance:none;appearance:none}
+#overtimePage .ot-field input:focus{border-color:var(--lime);box-shadow:0 0 0 2px #c8f16920}
+#overtimePage .ot-field-date{grid-column:1/-1;width:100%;min-width:0}
+#overtimePage input[type=date]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:52px;padding:0 10px;color-scheme:dark;-webkit-appearance:none;appearance:none;text-align:left}
+#overtimePage input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-width:0}
+#overtimePage input[type=date]::-webkit-calendar-picker-indicator{opacity:.8;filter:invert(85%) sepia(30%) saturate(700%) hue-rotate(30deg);margin:0 0 0 5px}
+#overtimePage .ot-quick-label{font:10px var(--mono);letter-spacing:1px;color:var(--muted);margin:14px 0 8px}
+#overtimePage .ot-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
+#overtimePage .ot-quick button,#overtimePage .ot-secondary{min-width:0;border:1px solid #4a5347;border-radius:9px;background:#303730;color:var(--ink);padding:11px 4px;font:11px var(--mono);letter-spacing:.2px}
+#overtimePage .ot-quick button:active,#overtimePage .ot-secondary:active{border-color:var(--lime);color:var(--lime)}
+#overtimePage .action{margin-top:13px;min-height:50px;letter-spacing:1px}
+#overtimePage .ot-secondary{width:100%;margin-top:8px}
+#overtimePage .ot-statusline{border-top:1px solid var(--line);padding-top:10px;margin-top:11px}
+#overtimePage .ot-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid #454b43}
+#overtimePage .ot-entry:first-child{border-top:0;padding-top:2px}
+#overtimePage .ot-entry-main{min-width:0}
+#overtimePage .ot-entry-date{font:11px var(--mono);color:var(--muted);letter-spacing:.5px}
+#overtimePage .ot-entry-duration{font:700 17px var(--mono);color:var(--lime);margin-top:5px}
+#overtimePage .ot-entry-actions{display:flex;gap:6px;flex-shrink:0}
+#overtimePage .ot-entry-actions button{border:1px solid var(--line);border-radius:7px;background:#2d322d;color:var(--muted);padding:8px 9px;font:10px var(--mono)}
+#overtimePage .ot-entry-actions button:active{border-color:var(--lime);color:var(--lime)}
+#overtimePage .ot-log-empty{padding:8px 0;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:360px){#overtimePage .ot-readout{grid-template-columns:minmax(0,1fr) 76px;padding:12px 10px}#overtimePage .ot-gauge{width:72px;height:72px}#overtimePage .ot-gauge:after{left:34px;height:21px;top:10px}#overtimePage .ot-quick button{font-size:10px}}
 @media(min-width:620px){#overtimePage{padding-left:22px;padding-right:22px}}
+
+
+/* V10.2 modern avionics treatment: digital flight-deck display, no vintage analog gauge */
+#overtimePage .ot-console{background:linear-gradient(145deg,#252d26 0%,#171d19 78%);border-color:#59664f;border-radius:18px;box-shadow:inset 0 1px 0 #ffffff0b,0 10px 24px #0003}
+#overtimePage .ot-console:after{opacity:.14;background:repeating-linear-gradient(0deg,transparent 0 23px,#a7ac920c 24px),linear-gradient(90deg,transparent 49.8%,#a7ac9209 50%,transparent 50.2%)}
+#overtimePage .ot-brand{letter-spacing:1.45px}
+#overtimePage .ot-status{border-radius:5px;background:#293329}
+#overtimePage .ot-monthbar button{border-radius:6px;background:#293129}
+#overtimePage .ot-readout{grid-template-columns:minmax(0,1fr) 84px;gap:12px;border-radius:10px;background:linear-gradient(135deg,#101713,#182019);border-color:#526047;box-shadow:inset 0 0 22px #0006}
+#overtimePage .ot-total strong{font-size:clamp(25px,7.2vw,36px);letter-spacing:-1.2px}
+#overtimePage .ot-hud{height:86px;min-width:0;border-left:1px solid #56604d;padding-left:12px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+#overtimePage .ot-hud-label{font:9px var(--mono);line-height:1.35;letter-spacing:1px;color:var(--muted)}
+#overtimePage .ot-hud-bars{height:22px;display:flex;align-items:flex-end;gap:3px}
+#overtimePage .ot-hud-bars i{display:block;flex:1;height:var(--h,55%);background:#71834d;border-radius:1px;opacity:.9;box-shadow:0 0 5px #c8f16918}
+#overtimePage .ot-hud-bars i:nth-child(3n){height:88%;background:var(--lime)}
+#overtimePage .ot-hud-bars i:nth-child(2n){height:42%}
+#overtimePage .ot-hud-code{font:9px var(--mono);letter-spacing:1.5px;color:var(--lime)}
+#overtimePage .ot-panel{border-radius:12px;background:linear-gradient(150deg,#252b25,#202520);box-shadow:inset 0 1px 0 #ffffff08}
+#overtimePage .ot-panel-head h3{letter-spacing:.85px}
+#overtimePage .ot-field input{border-radius:7px}
+#overtimePage input[type=date]{padding-left:10px;padding-right:8px}
+#overtimePage .ot-quick button,#overtimePage .ot-secondary{border-radius:6px;background:#2c342d}
+#overtimePage .action{border-radius:7px}
+#overtimePage .ot-entry{border-top-color:#4a5347}
+@media(max-width:360px){#overtimePage .ot-readout{grid-template-columns:minmax(0,1fr) 72px}#overtimePage .ot-hud{height:78px;padding-left:9px}}
 
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.2</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -100,32 +161,39 @@ body{padding-bottom:92px}
 </section>
 </div>
 <div id="overtimePage" hidden>
- <section class="panel">
-  <div class="panel-head"><h3>ACTUAL OVERTIME / 實際加班</h3><span class="num">09</span></div>
-  <p class="hint">只統計你手動登記的實際加班時間，不會混入 Monthly Roster 的班別推算加班。</p>
-  <div class="ot-monthbar"><button id="otPrevMonth" type="button" aria-label="上一個月">‹</button><strong class="mono" id="otMonthLabel">MONTH</strong><button id="otNextMonth" type="button" aria-label="下一個月">›</button></div>
-  <div class="ot-total"><small>MONTHLY ACTUAL OVERTIME</small><strong id="otMonthTotal">0 小時 0 分鐘</strong><small id="otMonthCount" style="margin-top:7px">0 筆紀錄</small></div>
- </section>
- <section class="panel">
-  <div class="panel-head"><h3 id="otFormTitle">＋ ADD OVERTIME</h3><span class="num">INPUT</span></div>
-  <div class="ot-form-grid">
-   <div class="ot-field" style="grid-column:1/-1"><label for="otDate">DATE / 日期</label><input id="otDate" type="date"></div>
-   <div class="ot-field"><label for="otHours">HOURS / 小時</label><input id="otHours" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="0"></div>
-   <div class="ot-field"><label for="otMinutes">MINUTES / 分鐘</label><input id="otMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="15"></div>
+ <section class="ot-console">
+  <div class="ot-console-head">
+   <div><div class="ot-brand">AVIONICS DISPLAY / OVERTIME</div><div class="ot-subbrand">PERSONAL FLIGHT OPERATIONS · LOG 09</div></div>
+   <span class="ot-status">● SYSTEM READY</span>
   </div>
+  <div class="ot-monthbar"><button id="otPrevMonth" type="button" aria-label="上一個月">‹</button><strong class="mono" id="otMonthLabel">MONTH</strong><button id="otNextMonth" type="button" aria-label="下一個月">›</button></div>
+  <div class="ot-readout">
+   <div class="ot-total"><small>MONTHLY ACTUAL OVERTIME</small><strong id="otMonthTotal">0 小時 0 分鐘</strong><div class="ot-count" id="otMonthCount">0 筆紀錄</div></div>
+   <div class="ot-hud" aria-hidden="true"><div class="ot-hud-label">ACTUAL<br>TIME</div><div class="ot-hud-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ot-hud-code">H : M</div></div>
+  </div>
+  <div class="ot-subbrand" style="margin-top:11px">SYSTEM DATA · MANUAL OVERTIME RECORDS ONLY</div>
+ </section>
+ <section class="ot-panel">
+  <div class="ot-panel-head"><h3 id="otFormTitle">＋ NEW LOG ENTRY</h3><span class="ot-panel-index">01 / INPUT</span></div>
+  <div class="ot-form-grid">
+   <div class="ot-field ot-field-date"><label for="otDate">DATE / 日期</label><input id="otDate" type="date"></div>
+   <div class="ot-field"><label for="otHours">HOURS / 小時</label><input id="otHours" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="00"></div>
+   <div class="ot-field"><label for="otMinutes">MINUTES / 分鐘</label><input id="otMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="00"></div>
+  </div>
+  <div class="ot-quick-label">QUICK TIME INPUT / 快速加時</div>
   <div class="ot-quick" aria-label="快速輸入分鐘">
    <button type="button" data-ot-min="10">＋10 MIN</button><button type="button" data-ot-min="15">＋15 MIN</button><button type="button" data-ot-min="20">＋20 MIN</button>
    <button type="button" data-ot-min="30">＋30 MIN</button><button type="button" data-ot-min="45">＋45 MIN</button><button type="button" data-ot-min="60">＋1 HOUR</button>
   </div>
-  <button class="action" id="otSave" type="button">SAVE OVERTIME</button>
-  <button class="ot-secondary" id="otCancelEdit" type="button" style="display:none;width:100%;margin-top:8px">CANCEL EDIT</button>
-  <div class="status" id="otStatus">輸入日期及加班時間後儲存。可補登過去日期。</div>
+  <button class="action" id="otSave" type="button">＋ SAVE FLIGHT LOG</button>
+  <button class="ot-secondary" id="otCancelEdit" type="button" style="display:none">CANCEL EDIT</button>
+  <div class="status ot-statusline" id="otStatus">輸入日期及加班時間後儲存。可補登過去日期。</div>
  </section>
- <section class="panel">
-  <div class="panel-head"><h3>OVERTIME HISTORY / 紀錄</h3><span class="num" id="otHistoryCount">00</span></div>
-  <div id="otHistory" class="empty">目前月份尚無實際加班紀錄。</div>
+ <section class="ot-panel">
+  <div class="ot-panel-head"><h3>OPERATIONS LOG / 加班紀錄</h3><span class="ot-panel-index" id="otHistoryCount">00</span></div>
+  <div id="otHistory" class="ot-log-empty">目前月份尚無實際加班紀錄。</div>
  </section>
- <div class="footer">ACTUAL OVERTIME · MANUAL RECORDS ONLY_</div>
+ <div class="footer">PERSONAL FLIGHT LOG · END OF RECORD_</div>
 </div>
 </main>
 <nav class="bottom-tabs" aria-label="Main pages">
@@ -432,7 +500,7 @@ $("tabMonthly").addEventListener("click",()=>showMainTab("monthly"));
 $("tabOvertime").addEventListener("click",()=>showMainTab("overtime"));
 try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;renderMonthly();}}catch(e){}
 
-// V10 ACTUAL OVERTIME: manual entries only; stored separately from roster-derived overtime.
+// V10.1 FLIGHT DECK OVERTIME UI: manual entries only; stored separately from roster-derived overtime.
 const OT_STORAGE_KEY="personalRosterAI_actualOvertime_v10";
 let overtimeEntries=[];
 let overtimeViewYear=new Date().getFullYear(),overtimeViewMonth=new Date().getMonth()+1;
@@ -449,7 +517,7 @@ function renderOvertime(){
  $("otMonthTotal").textContent=formatMinutes(total);
  $("otMonthCount").textContent=`${list.length} 筆實際加班紀錄 · ${total} 分鐘`;
  $("otHistoryCount").textContent=String(list.length).padStart(2,"0");
- if(!list.length){$("otHistory").innerHTML='<div class="empty">目前月份尚無實際加班紀錄。</div>';return;}
+ if(!list.length){$("otHistory").innerHTML='<div class="ot-log-empty">目前月份尚無實際加班紀錄。</div>';return;}
  $("otHistory").innerHTML=list.map(x=>`<div class="ot-entry"><div class="ot-entry-main"><div class="ot-entry-date">${x.date.replaceAll("-"," / ")}</div><div class="ot-entry-duration">${formatMinutes(x.minutes)}</div></div><div class="ot-entry-actions"><button type="button" data-ot-edit="${x.id}">EDIT</button><button type="button" data-ot-delete="${x.id}">DELETE</button></div></div>`).join("");
  $("otHistory").querySelectorAll("[data-ot-edit]").forEach(b=>b.addEventListener("click",()=>editOvertime(b.dataset.otEdit)));
  $("otHistory").querySelectorAll("[data-ot-delete]").forEach(b=>b.addEventListener("click",()=>deleteOvertime(b.dataset.otDelete)));

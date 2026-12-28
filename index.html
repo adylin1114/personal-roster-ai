@@ -251,9 +251,10 @@ function renderMonthlySummary(){
  try{localStorage.setItem('personalRosterAI_monthly',JSON.stringify({year:monthlyYear,month:monthlyMonth,codes:monthlyCodes}));}catch(e){}
 }
 async function readMonthlyImage(){
- const file=$("monthlyImage").files[0];if(!file){$("monthlyStatus").textContent="請先選擇班表圖片。";return;}
+ const file=$("monthlyImage").files[0];
+ if(!file){$("monthlyStatus").textContent="請先選擇班表圖片。";return;}
  const status=$("monthlyStatus"),button=$("readMonthly");button.disabled=true;
- status.className="status";status.textContent="PREPARING IMAGE / LOCATING EMPLOYEE COLUMN_";
+ status.className="status";status.textContent="ADAPTIVE SCAN / READING TABLE STRUCTURE_";
  let worker,url;
  try{
   if(!window.Tesseract)throw new Error("OCR 元件尚未載入，請確認網路後重新整理。");
@@ -262,95 +263,113 @@ async function readMonthlyImage(){
   url=URL.createObjectURL(file);
   const img=new Image();img.src=url;await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;});
   const W=img.naturalWidth,H=img.naturalHeight;
-  const canvasCrop=(x,y,w,h,scale=4,threshold=false)=>{
+  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);
+  const gray=(x,y)=>{const d=ctx.getImageData(Math.max(0,Math.min(W-1,Math.round(x))),Math.max(0,Math.min(H-1,Math.round(y))),1,1).data;return d[0]*.299+d[1]*.587+d[2]*.114;};
+  const crop=(x,y,w,h,scale=5,threshold=true)=>{
    x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.max(1,Math.min(W-x,Math.ceil(w)));h=Math.max(1,Math.min(H-y,Math.ceil(h)));
    const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
    const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,x,y,w,h,0,0,c.width,c.height);
-   if(threshold){const im=g.getImageData(0,0,c.width,c.height);for(let i=0;i<im.data.length;i+=4){const v=im.data[i]*.299+im.data[i+1]*.587+im.data[i+2]*.114;const q=v>175?255:0;im.data[i]=im.data[i+1]=im.data[i+2]=q;}g.putImageData(im,0,0);}return c;
+   if(threshold){const im=g.getImageData(0,0,c.width,c.height);for(let i=0;i<im.data.length;i+=4){const v=im.data[i]*.299+im.data[i+1]*.587+im.data[i+2]*.114;const q=v>165?255:0;im.data[i]=im.data[i+1]=im.data[i+2]=q;}g.putImageData(im,0,0);}
+   return c;
   };
-  const clean=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const nearTarget=t=>{const q=clean(t);if(q.includes("BZTD132"))return true;return q.length===7&&q[0]==="B"&&q.slice(1,4)==="ZTD"&&q.slice(4).replace(/[OQ]/g,"0").replace(/[IL]/g,"1")==="132";};
-  // 1) Detect horizontal table rules over the full image. Merge thick rules into one boundary.
-  status.textContent="SCANNING TABLE ROWS / MULTI-PASS OCR_";
-  const scan=document.createElement("canvas");scan.width=W;scan.height=H;const sc=scan.getContext("2d",{willReadFrequently:true});sc.drawImage(img,0,0);
-  const px=sc.getImageData(0,0,W,H).data,step=Math.max(1,Math.floor(W/900)),darkRows=[];
-  for(let y=Math.floor(H*.04);y<H;y++){
-   let dark=0,n=0;for(let x=0;x<W;x+=step){const k=(y*W+x)*4;const gray=px[k]*.299+px[k+1]*.587+px[k+2]*.114;if(gray<115)dark++;n++;}
-   if(dark/n>.48)darkRows.push(y);
+  const norm=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const idMatch=t=>{const q=norm(t).replace(/[OQ]/g,"0").replace(/[IL]/g,"1");return q==="BZTD132"||q.includes("BZTD132");};
+  await worker.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});
+  status.textContent="SCANNING FULL PAGE / FINDING EMPLOYEE ID_";
+  const full=await worker.recognize(img);
+  const words=(full.data.words||[]).filter(w=>w.text&&w.confidence>15);
+  let target=words.find(w=>idMatch(w.text));
+  if(!target){
+   // Retry the complete image enlarged; never assume an employee row or fixed ID-column position.
+   const enlarged=crop(0,0,W,H,2,false);
+   const retry=await worker.recognize(enlarged);
+   const rw=(retry.data.words||[]).find(w=>idMatch(w.text));
+   if(rw)target={...rw,bbox:{x0:rw.bbox.x0/2,y0:rw.bbox.y0/2,x1:rw.bbox.x1/2,y1:rw.bbox.y1/2}};
   }
-  const groups=[];for(const y of darkRows){const last=groups[groups.length-1];if(!last||y>last[last.length-1]+2)groups.push([y]);else last.push(y);}
-  const bounds=groups.map(g=>Math.round((g[0]+g[g.length-1])/2)).filter((y,i,a)=>i===0||y-a[i-1]>5);
-  // 2) OCR the whole employee-ID column first, not a hard-coded individual row crop.
-  // This remains independent of employee ordering and works when the roster gains/loses rows.
-  const idLeft=W*.025,idWidth=W*.095;
-  await worker.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"});
-  const idColumn=canvasCrop(idLeft,H*.07,idWidth,H*.90,5,true);
-  const colResult=await worker.recognize(idColumn);
-  let foundY=null;
-  const words=colResult.data.words||[];
-  for(const word of words){if(nearTarget(word.text)){foundY=H*.07+(word.bbox.y0+word.bbox.y1)/(2*5);break;}}
-  // 3) If whole-column OCR missed it, OCR each detected row crop with generous horizontal padding.
-  if(foundY===null){
-   await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"});
-   for(let i=0;i<bounds.length-1;i++){
-    const top=bounds[i],bottom=bounds[i+1],rh=bottom-top;
-    if(top<H*.07||rh<H*.008||rh>H*.06)continue;
-    const crop=canvasCrop(W*.018,top+1,W*.105,Math.max(2,rh-2),9,true);
-    const rr=await worker.recognize(crop);
-    if(nearTarget(rr.data.text)){foundY=(top+bottom)/2;break;}
-   }
+  if(!target)throw new Error("全頁辨識仍找不到 BZTD132。請使用完整、清晰的班表圖片；本次沒有猜測員工列。");
+  const idBox=target.bbox, targetY=(idBox.y0+idBox.y1)/2;
+  // Find the employee name on the same text baseline, close to the ID's row.
+  const sameLine=words.filter(w=>Math.abs((w.bbox.y0+w.bbox.y1)/2-targetY)<Math.max(12,(idBox.y1-idBox.y0)*.65));
+  const nameWord=sameLine.find(w=>String(w.text).includes("許方綾"));
+  // Dynamic horizontal rule detection around the employee row; image dimensions and row number are not fixed.
+  const pix=ctx.getImageData(0,0,W,H).data, xStep=Math.max(1,Math.floor(W/800)), rowDark=[];
+  for(let y=Math.max(0,Math.floor(targetY-H*.08));y<Math.min(H,Math.ceil(targetY+H*.08));y++){
+   let dark=0,n=0;for(let x=0;x<W;x+=xStep){const k=(y*W+x)*4;const v=pix[k]*.299+pix[k+1]*.587+pix[k+2]*.114;if(v<115)dark++;n++;}
+   if(dark/n>.48)rowDark.push(y);
   }
-  if(foundY===null)throw new Error("已掃描整個員工編號欄，仍無法確認 BZTD132。請使用清晰、完整的原始班表圖片；不需要重新編寫程式。");
-  // Locate the row boundaries nearest the recognized ID center.
-  let rowIndex=-1;for(let i=0;i<bounds.length-1;i++){if(foundY>=bounds[i]&&foundY<=bounds[i+1]){rowIndex=i;break;}}
-  let rowTop,rowBottom;
-  if(rowIndex>=0){rowTop=bounds[rowIndex];rowBottom=bounds[rowIndex+1];}
-  else{const near=bounds.map((y,i)=>({y,i,d:Math.abs(y-foundY)})).sort((a,b)=>a.d-b.d)[0];if(!near||near.d>H*.035)throw new Error("找到員工編號，但無法確認所在列的上下界。");rowTop=bounds[Math.max(0,near.i-1)];rowBottom=bounds[Math.min(bounds.length-1,near.i+1)];}
-  if(rowBottom-rowTop>H*.06){const nearby=bounds.filter(y=>Math.abs(y-foundY)<H*.04);const above=nearby.filter(y=>y<foundY).pop(),below=nearby.find(y=>y>foundY);if(above!==undefined&&below!==undefined){rowTop=above;rowBottom=below;}}
-  if(!(rowBottom>rowTop))throw new Error("無法定位許方綾的班表列。");
-  // 4) Detect vertical grid rules dynamically. The date columns vary slightly between image exports.
-  status.textContent="EMPLOYEE FOUND / DETECTING DAY COLUMNS_";
-  const y0=Math.floor(H*.07),y1=Math.floor(H*.98),vertical=[];
-  for(let x=0;x<W;x++){
-   let dark=0,n=0;for(let y=y0;y<y1;y+=Math.max(1,Math.floor(H/500))){const k=(y*W+x)*4;const gray=px[k]*.299+px[k+1]*.587+px[k+2]*.114;if(gray<125)dark++;n++;}
-   if(dark/n>.42)vertical.push(x);
+  const bands=[];for(const y of rowDark){const last=bands[bands.length-1];if(!last||y>last[last.length-1]+2)bands.push([y]);else last.push(y);}
+  const rules=bands.map(a=>Math.round((a[0]+a[a.length-1])/2)).sort((a,b)=>a-b);
+  let rowTop=rules.filter(y=>y<targetY).pop(),rowBottom=rules.find(y=>y>targetY);
+  if(rowTop===undefined||rowBottom===undefined||rowBottom-rowTop>H*.08||rowBottom-rowTop<H*.008){
+   const approxH=Math.max(idBox.y1-idBox.y0,H*.018);rowTop=Math.max(0,targetY-approxH*1.5);rowBottom=Math.min(H,targetY+approxH*1.5);
   }
-  const vg=[];for(const x of vertical){const last=vg[vg.length-1];if(!last||x>last[last.length-1]+2)vg.push([x]);else last.push(x);}
-  let vlines=vg.map(g=>Math.round((g[0]+g[g.length-1])/2));
-  // First date boundary is the first strong vertical rule to the right of the employee/name columns.
-  let dateStart=vlines.find(x=>x/W>.12&&x/W<.22);
-  let dateEnd=[...vlines].reverse().find(x=>x/W>.94);
-  if(dateStart===undefined||dateEnd===undefined||dateEnd-dateStart<W*.65)throw new Error("已找到許方綾，但無法自動定位日期欄。請確認班表左右邊界完整入鏡。");
-  // The 31 date cells are evenly divided between detected outer boundaries; internal vertical lines are used as a sanity check.
-  const dayWidth=(dateEnd-dateStart)/31;
-  if(dayWidth<W*.012||dayWidth>W*.05)throw new Error("日期欄寬異常，已停止以免讀錯日期。");
-  // 5) Read every day cell. Keep uncertain cells blank for user correction; never invent a code.
-  monthlyCodes=[];
-  await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@"});
-  for(let d=0;d<31;d++){
-   const sx=dateStart+d*dayWidth+dayWidth*.10,sw=dayWidth*.80;
-   const cell=canvasCrop(sx,rowTop+1,sw,Math.max(2,rowBottom-rowTop-2),7,true);
-   const rr=await worker.recognize(cell);const raw=String(rr.data.text||"").trim().toUpperCase();let code=clean(raw);
-   if(raw.includes("@")||code==="@")code="@";
-   else if(["OFF","0FF","OF"].includes(code))code="OFF";
-   else if(raw.includes("特"))code="特";
-   else if(!/^[A-Z][A-Z0-9]{1,4}$/.test(code))code="";
-   monthlyCodes.push(code);status.textContent="READING DAY "+(d+1)+" / 31";
+  if(nameWord){
+   const nameY=(nameWord.bbox.y0+nameWord.bbox.y1)/2;
+   if(Math.abs(nameY-targetY)>Math.max(12,(rowBottom-rowTop)*.3))throw new Error("員工編號與姓名不在同一列，停止辨識以免讀錯。");
   }
-  // 6) Read the printed month/year; if unreadable, ask instead of silently assuming a month.
-  await worker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"0123456789年月"});
-  const title=canvasCrop(0,0,W*.65,Math.max(24,H*.065),4,false);const tr=await worker.recognize(title);
-  const titleText=(tr.data.text||"").replace(/\s/g,"");const ym=titleText.match(/(20\d{2})年?(\d{1,2})月/);
+  status.textContent="EMPLOYEE ID FOUND / DETECTING DATE HEADER_";
+  // Detect printed date labels from OCR word positions, not equal-width assumptions.
+  const headerWords=words.filter(w=>{
+   const cy=(w.bbox.y0+w.bbox.y1)/2;
+   const t=String(w.text||"").trim();
+   return cy<rowTop && /^\d{1,2}$/.test(t) && Number(t)>=1 && Number(t)<=31;
+  });
+  const byDay=new Map();
+  for(const w of headerWords){
+   const day=Number(w.text),cx=(w.bbox.x0+w.bbox.x1)/2;
+   const prev=byDay.get(day);if(!prev||w.confidence>prev.confidence)byDay.set(day,{x:cx,confidence:w.confidence});
+  }
+  let monthTitle=words.filter(w=>w.bbox.y1<H*.12).map(w=>w.text).join(" ");
+  let ym=monthTitle.match(/(20\d{2})\D{0,4}(1[0-2]|0?[1-9])\s*月?/);
   if(ym){monthlyYear=Number(ym[1]);monthlyMonth=Number(ym[2]);}
   else{
-   const fromName=file.name.match(/(20\d{2})[-_年]?0?(\d{1,2})/);
-   if(fromName){monthlyYear=Number(fromName[1]);monthlyMonth=Number(fromName[2]);}
-   else{const answer=prompt("已找到許方綾的班別，但無法辨識表頭月份。請輸入月份，例如 2026-12：");const m=answer&&answer.match(/^(20\d{2})[-/](0?[1-9]|1[0-2])$/);if(!m)throw new Error("月份未確認，請重新分析並輸入正確年月。");monthlyYear=Number(m[1]);monthlyMonth=Number(m[2]);}
+   const fm=file.name.match(/(20\d{2})[-_年. ]?(1[0-2]|0?[1-9])/);
+   if(fm){monthlyYear=Number(fm[1]);monthlyMonth=Number(fm[2]);}
+   else{const answer=prompt("已找到員工列，但無法確認表頭年月。請輸入 YYYY-MM，例如 2026-11：");const m=answer&&answer.match(/^(20\d{2})[-/](0?[1-9]|1[0-2])$/);if(!m)throw new Error("年月未確認，請重新分析並輸入正確年月。");monthlyYear=Number(m[1]);monthlyMonth=Number(m[2]);}
   }
-  if(monthlyMonth<1||monthlyMonth>12)throw new Error("月份辨識結果不合理，請重新上傳。");
-  monthlyCodes=monthlyCodes.slice(0,new Date(monthlyYear,monthlyMonth,0).getDate());renderMonthly();
+  const daysInMonth=new Date(monthlyYear,monthlyMonth,0).getDate();
+  const available=[...byDay.keys()].filter(d=>d<=daysInMonth);
+  if(available.length<Math.min(daysInMonth,Math.max(10,Math.floor(daysInMonth*.65)))){
+   throw new Error("已找到員工列，但日期表頭辨識不足（"+available.length+"/"+daysInMonth+"）。為避免日期錯位，已停止自動填入。");
+  }
+  // Estimate each cell from adjacent detected day-header centers; supports variable column widths and missing weekend columns.
+  const sorted=[...byDay.entries()].filter(([d])=>d<=daysInMonth).sort((a,b)=>a[0]-b[0]);
+  const centers=new Map(sorted.map(([d,v])=>[d,v.x]));
+  // Interpolate only short gaps between neighboring day labels. Large gaps are treated as a different layout and rejected.
+  for(let d=1;d<=daysInMonth;d++){
+   if(centers.has(d))continue;
+   let lo=d-1;while(lo>=1&&!centers.has(lo))lo--;
+   let hi=d+1;while(hi<=daysInMonth&&!centers.has(hi))hi++;
+   if(lo>=1&&hi<=daysInMonth&&hi-lo<=3)centers.set(d,centers.get(lo)+(centers.get(hi)-centers.get(lo))*(d-lo)/(hi-lo));
+  }
+  const ordered=[...centers.entries()].filter(([d])=>d<=daysInMonth).sort((a,b)=>a[0]-b[0]);
+  if(ordered.length<daysInMonth)throw new Error("日期欄位有缺漏，無法可靠推算所有日期，請確認表頭完整入鏡。");
+  // Use midpoints between actual date centers, not fixed 31 equal-width cells.
+  monthlyCodes=[];
+  await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@特投保持訓公"});
+  for(let day=1;day<=daysInMonth;day++){
+   const cx=centers.get(day),prev=centers.get(day-1),next=centers.get(day+1);
+   let left=prev!==undefined?(prev+cx)/2:cx-(next-cx)/2;
+   let right=next!==undefined?(cx+next)/2:cx+(cx-prev)/2;
+   const cell=crop(left+1,rowTop+1,Math.max(2,right-left-2),Math.max(2,rowBottom-rowTop-2),8,true);
+   const result=await worker.recognize(cell);
+   let raw=String(result.data.text||"").trim().toUpperCase();
+   let code=norm(raw);
+   if(raw.includes("@")||code==="@")code="@";
+   else if(raw.includes("保特")||raw.includes("保特"))code="保特";
+   else if(raw.includes("投"))code="投";
+   else if(raw.includes("特"))code="特";
+   else if(raw.includes("保持"))code="保持";
+   else if(["OFF","0FF","OF"].includes(code))code="OFF";
+   else if(!/^[A-Z][A-Z0-9]{1,5}$/.test(code))code="";
+   monthlyCodes.push(code);
+   status.textContent="READING CELL "+day+" / "+daysInMonth;
+  }
+  renderMonthly();
   const blank=monthlyCodes.filter(x=>!x).length;
-  status.className="status good";status.textContent="BZTD132 LOCATED / ROW VERIFIED / "+monthlyYear+"-"+String(monthlyMonth).padStart(2,"0")+" / "+blank+" CELLS NEED REVIEW_";
+  status.className="status good";
+  status.textContent=(nameWord?"BZTD132 + 許方綾 已雙重核對":"BZTD132 已找到；姓名需人工核對")+" / "+monthlyYear+"-"+String(monthlyMonth).padStart(2,"0")+" / "+blank+" CELLS NEED REVIEW_";
  }catch(e){status.className="status warn";status.textContent="MONTHLY OCR ERROR · "+(e&&e.message?e.message:String(e));}
  finally{if(url)URL.revokeObjectURL(url);if(worker)await worker.terminate();button.disabled=false;}
 }

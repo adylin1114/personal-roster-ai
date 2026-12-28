@@ -1,1 +1,175 @@
 
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172b3a">
+<title>Personal Roster AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f3f5f7;
+  color: #243342;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+header {
+  background: #172b3a;
+  color: white;
+  padding: 28px 20px 25px;
+}
+header small { color: #b9c8d2; letter-spacing: 2px; }
+header h1 { margin: 10px 0 5px; font-size: 25px; }
+header p { margin: 0; color: #d2dce3; font-size: 13px; }
+main { padding: 20px 16px; max-width: 650px; margin: auto; }
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 3px 14px #1b344010;
+}
+h2 { font-size: 17px; margin: 0 0 14px; }
+.hint { color: #71808c; font-size: 13px; line-height: 1.6; }
+input[type=file] {
+  width: 100%;
+  padding: 14px;
+  border: 1px dashed #9aabb8;
+  border-radius: 10px;
+  background: #f8fafb;
+  font-size: 14px;
+}
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 14px;
+  background: #24475d;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+}
+button:disabled { opacity: .45; }
+#status { margin-top: 14px; font-size: 14px; line-height: 1.6; }
+#output {
+  width: 100%;
+  min-height: 220px;
+  border: 1px solid #d8e0e6;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #243342;
+  background: #fbfcfd;
+  white-space: pre-wrap;
+}
+footer { text-align: center; color: #8996a0; font-size: 12px; padding: 15px; }
+</style>
+</head>
+<body>
+<header>
+  <small>PERSONAL WORK TOOL</small>
+  <h1>Personal Roster AI</h1>
+  <p>每日派遣表・個人工作查詢助手</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>📄 上傳每日派遣表</h2>
+    <p class="hint">請選擇 PDF 格式的派遣表。第一版會先讀取 PDF 內的文字。</p>
+    <input id="pdfFile" type="file" accept="application/pdf">
+    <button id="readBtn" disabled>讀取 PDF 文字</button>
+    <div id="status">請先選擇一份 PDF 檔案。</div>
+  </section>
+
+  <section class="card">
+    <h2>📋 PDF 文字內容</h2>
+    <p class="hint">讀取成功後，這裡會顯示 PDF 每一頁的文字。</p>
+    <textarea id="output" placeholder="等待讀取 PDF……" readonly></textarea>
+  </section>
+
+  <section class="card">
+    <h2>下一步功能</h2>
+    <p class="hint">
+      01｜員工姓名與班別辨識<br>
+      02｜上班及下班時間整理<br>
+      03｜工作崗位分類<br>
+      04｜值日生與航班分工查詢<br>
+      05｜歷史派遣表管理
+    </p>
+  </section>
+</main>
+
+<footer>Personal Roster AI · Version 1.0</footer>
+
+<script>
+const fileInput = document.getElementById("pdfFile");
+const readBtn = document.getElementById("readBtn");
+const statusBox = document.getElementById("status");
+const output = document.getElementById("output");
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+  readBtn.disabled = !file;
+  output.value = "";
+  statusBox.textContent = file
+    ? "已選擇：" + file.name
+    : "請先選擇一份 PDF 檔案。";
+});
+
+readBtn.addEventListener("click", async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  if (!window.pdfjsLib) {
+    statusBox.textContent = "PDF 讀取工具載入失敗，請確認網路連線後重新整理。";
+    return;
+  }
+
+  readBtn.disabled = true;
+  statusBox.textContent = "正在讀取 PDF，請稍候……";
+  output.value = "";
+
+  try {
+    const data = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(data)
+    }).promise;
+
+    let allText = "";
+
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const pageText = content.items
+        .map(item => item.str)
+        .filter(text => text)
+        .join(" ");
+
+      allText += "===== 第 " + pageNumber + " 頁 =====\n";
+      allText += pageText + "\n\n";
+    }
+
+    output.value = allText;
+    statusBox.textContent =
+      "讀取完成！共讀取 " + pdf.numPages + " 頁。";
+
+  } catch (error) {
+    statusBox.textContent =
+      "讀取失敗：" + error.message +
+      "。請確認 PDF 檔案是否正常。";
+  } finally {
+    readBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

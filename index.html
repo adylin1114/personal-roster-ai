@@ -5,21 +5,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202320">
-<title>Personal Roster AI · Flight Operations</title>
+<title>Personal Roster AI · Flight Operations V7</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#171a18;--panel:#222622;--panel2:#2d322d;--line:#454b43;--ink:#f4f3eb;--muted:#a7aca2;--lime:#c8f169;--orange:#e66a43;--mono:"Courier Prime","Courier New",monospace}
+:root{--bg:#171a18;--panel:#222622;--panel2:#2d322d;--line:#454b43;--ink:#f4f3eb;--muted:#a7aca2;--lime:#c8f169;--orange:#e66a43;--danger:#ff9b7e;--mono:"Courier Prime","Courier New",monospace}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
 button,input{font:inherit}
 .mono,.eyebrow,.section-kicker,.code,.time,.stamp,.status,.hero-meta,.flight-id{font-family:var(--mono)}
 .topbar{padding:22px 20px 18px;background:#202320;border-bottom:1px solid var(--line)}
-.brandline{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .eyebrow{font-size:11px;letter-spacing:2px;color:var(--lime)}
+.brandline{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brandline h1{font-size:20px;letter-spacing:1px;margin:9px 0 4px}
 .subline{font-size:12px;color:var(--muted)}
 .status-chip{border:1px solid #64734c;border-radius:30px;padding:6px 10px;color:var(--lime);font:11px var(--mono);white-space:nowrap}
@@ -84,69 +84,542 @@ details summary{font:11px var(--mono);color:var(--muted);cursor:pointer}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#171b17;border:1px solid var(--line);border-radius:8px;padding:10px;color:#d8dfd1;font:10px/1.6 var(--mono)}
 .warning{color:#ffc08c;font-size:11px;line-height:1.7}
 .footer{text-align:center;color:#737b70;font:10px var(--mono);letter-spacing:1.2px;padding:12px}
-@media(min-width:620px){main{padding-left:22px;padding-right:22px}.panel{padding:20px}.navtile{min-height:98px}}
+
+/* V7: 原班別代碼與本機保存 */
+.hero{padding-top:17px}
+.hero h2{display:none}
+.hero-date{margin-top:4px!important}
+.hero-time{font-size:clamp(36px,10vw,50px);font-weight:700;margin:15px 0 10px}
+.hero-foot{display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:11px;padding-bottom:15px}
+.hero-foot #heroRole{grid-column:1/-1;color:var(--muted)}
+.hero-band{background:var(--lime);padding:9px 19px}
+.quicklinks{display:flex;gap:8px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}
+.quicklinks a{flex:0 0 auto;text-decoration:none;border:1px solid var(--line);border-radius:30px;padding:7px 11px;color:var(--lime);font:11px var(--mono);letter-spacing:.5px}
+.quicklinks a:active{background:#39472b}
+.upload-panel{padding:14px 16px}
+.upload-panel .hint{margin-bottom:9px}
+.upload-panel .action{padding:11px;margin-top:8px}
+.upload-panel .panel-head{margin-bottom:8px}
+#personal{margin-top:0}
+#personal .primary-time{font-size:clamp(27px,8vw,36px)}
+#personal .hint{margin-top:8px!important}
+.panel:not(.upload-panel){padding:15px}
+.panel-head{margin-bottom:10px}
+.navgrid,.navtile{display:none}
+@media(min-width:620px){
+ main{padding-left:22px;padding-right:22px}
+ .panel{padding:20px}
+ .navtile{min-height:98px}
+}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V4</div></div></div>
+<div class="topbar">
+ <div class="brandline">
+  <div>
+   <div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div>
+   <h1>PERSONAL ROSTER AI</h1>
+   <div class="subline">許方綾｜DAILY DUTY RECORD</div>
+  </div>
+  <div class="status-chip">FLIGHT OPS · V7</div>
+ </div>
+</div>
 <main>
-<section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● LOCAL LOG</span></div><h2>YOUR DUTY.<br>YOUR FLIGHT.</h2><div class="hero-date"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><hr class="hero-rule"><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">FLIGHT OPERATIONS / PERSONAL LOG</div></section>
-<nav class="navgrid">
-<a class="navtile" href="#crew"><span class="n">01 / CREW</span><strong>CREW LIST</strong><small>同上班時間人員</small></a>
-<a class="navtile" href="#flights"><span class="n">02 / FLIGHT</span><strong>FLIGHT LOG</strong><small>航班分工 / CIC / RC</small></a>
-<a class="navtile" href="#duties"><span class="n">03 / TASK</span><strong>MY DUTY</strong><small>只顯示本人被指派項目</small></a>
-<a class="navtile" href="#supervision"><span class="n">04 / CONTROL</span><strong>SUPERVISION</strong><small>SUPV / OIC / L&F</small></a>
+<section class="hero">
+ <div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div>
+ <div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div>
+ <div class="hero-time" id="heroTime">--:-- — --:--</div>
+ <div class="hero-foot">
+  <span id="heroRole">POSITION / --</span>
+  <span id="heroHours">DUTY HOURS --:--</span>
+  <span class="ot" id="heroOT">OT --</span>
+ </div>
+ <div class="hero-band">YOUR DUTY · YOUR FLIGHT</div>
+</section>
+
+<section class="panel" id="personal">
+ <div class="panel-head"><h3>MY SHIFT / TODAY</h3><span class="num">01</span></div>
+ <div class="empty">尚無派遣資料。首次匯入 PDF 後，資料會保存在這台 iPhone；下次開啟自動載入。</div>
+</section>
+
+<nav class="quicklinks">
+ <a href="#crew">CREW</a><a href="#flights">FLIGHT</a><a href="#duties">MY DUTY</a><a href="#supervision">CONTROL</a>
 </nav>
-<section class="panel"><div class="panel-head"><h3>ROSTER INPUT / PDF</h3><span class="num">00</span></div><p class="hint">選擇從 LINE 儲存到 iPhone「檔案」的每日派遣表 PDF。PDF 解析在你的瀏覽器本機進行，不會上傳到這個網站。</p><div class="filebox"><input id="pdfFile" type="file" accept="application/pdf"></div><button class="action" id="analyse" disabled>READ PDF / ANALYSE ROSTER</button><div class="status" id="status">AWAITING PDF_</div></section>
-<section class="panel" id="personal"><div class="panel-head"><h3>PERSONAL SHIFT</h3><span class="num">01</span></div><div class="empty">等待匯入派遣表。</div></section>
-<section class="panel" id="crew"><div class="panel-head"><h3>SAME SIGN-ON CREW</h3><span class="num">02</span></div><p class="hint">只比對相同上班時間；下班時間不同仍會列入。工作崗位依班別代碼分類。</p><div id="crewResults" class="empty">等待分析。</div></section>
-<section class="panel" id="flights"><div class="panel-head"><h3>FLIGHT ASSIGNMENT</h3><span class="num">03</span></div><div id="flightResults" class="empty">等待分析。</div></section>
-<section class="panel" id="duties"><div class="panel-head"><h3>MY DUTY NOTES</h3><span class="num">04</span></div><div id="dutyResults" class="empty">等待分析。只會顯示明確指派給許方綾的項目。</div></section>
-<section class="panel" id="supervision"><div class="panel-head"><h3>SUPERVISION / CONTROL</h3><span class="num">05</span></div><div id="superResults" class="empty">等待分析。</div></section>
-<section class="panel"><div class="panel-head"><h3>DATA QUALITY / TRACE</h3><span class="num">QA</span></div><p class="hint">系統會保留原始列文字供核對。辨識不到或欄位不明時標示待確認，不會自行補人名。</p><div id="quality" class="empty">尚未分析。</div><div class="trace"><details><summary>PAGE 01 / POSITION TRACE</summary><pre id="trace1"></pre></details><details><summary>PAGE 02 / POSITION TRACE</summary><pre id="trace2"></pre></details></div></section>
+
+<section class="panel upload-panel">
+ <div class="panel-head"><h3>UPDATE ROSTER / PDF</h3><span class="num">IMPORT</span></div>
+ <p class="hint">首次使用或要更新日期時，選擇 LINE 儲存到 iPhone「檔案」的 PDF。分析結果會保存在這台 iPhone 的 Safari，直到下一次匯入。</p>
+ <div class="filebox"><input id="pdfFile" type="file" accept="application/pdf"></div>
+ <button class="action" id="analyse" disabled>READ PDF / UPDATE LOG</button>
+ <div class="status" id="status">AWAITING PDF_</div>
+</section>
+
+<section class="panel" id="crew">
+ <div class="panel-head"><h3>SAME SIGN-ON CREW</h3><span class="num">02</span></div>
+ <p class="hint">依公司「原班別代碼對照表」以「上班時間」判斷；下班時間不同仍列入同班別。</p>
+ <div id="crewResults" class="empty">等待分析。</div>
+</section>
+
+<section class="panel" id="flights">
+ <div class="panel-head"><h3>FLIGHT ASSIGNMENT</h3><span class="num">03</span></div>
+ <div id="flightResults" class="empty">等待分析。</div>
+</section>
+
+<section class="panel" id="duties">
+ <div class="panel-head"><h3>MY DUTY NOTES</h3><span class="num">04</span></div>
+ <div id="dutyResults" class="empty">等待分析。只會顯示明確指派給許方綾的項目。</div>
+</section>
+
+<section class="panel" id="supervision">
+ <div class="panel-head"><h3>SUPERVISION / CONTROL</h3><span class="num">05</span></div>
+ <div id="superResults" class="empty">等待分析。</div>
+</section>
+
+<section class="panel">
+ <div class="panel-head"><h3>DATA QUALITY / TRACE</h3><span class="num">QA</span></div>
+ <p class="hint">系統會保留原始列文字供核對。辨識不到或欄位不明時標示待確認，不會自行補人名。</p>
+ <div id="quality" class="empty">尚未分析。</div>
+ <div class="trace">
+  <details><summary>PAGE 01 / POSITION TRACE</summary><pre id="trace1"></pre></details>
+  <details><summary>PAGE 02 / POSITION TRACE</summary><pre id="trace2"></pre></details>
+ </div>
+</section>
 <div class="footer">PRIVATE DUTY RECORD · PROCESSED IN THIS BROWSER_</div>
 </main>
+
 <script>
-if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
+/* Personal Roster AI V7
+   第 2 頁 RC 位於 CIQ 與 LD 之間。
+   PDF 僅在本機瀏覽器解析，不上傳伺服器。
+*/
+if(window.pdfjsLib){
+ pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
 const $=id=>document.getElementById(id);
 const TARGET="許方綾";
-const STAFF_COLS=[{min:25,max:210},{min:210,max:385},{min:385,max:580}];
-const FLIGHT_COLS=[{key:"flight",min:85,max:160},{key:"time",min:150,max:190},{key:"rmk",min:190,max:211},{key:"cic",min:211,max:250},{key:"ckin",min:250,max:315},{key:"bg",min:315,max:430},{key:"ciq",min:430,max:480},{key:"rc",min:480,max:540},{key:"ld",min:540,max:580}];
-const DUTIES=[
-{name:"空橋申請表",from:546,to:555},
-{name:"人數預報表／安檢版報表／航務運量填寫",from:555,to:565},
-{name:"抄載運／星期五寄送 EMAIL",from:565,to:575},
-{name:"MM EDITING",from:575,to:585},
-{name:"補充豬卡",from:585,to:596},
-{name:"值日生（辦公室／休息室）",from:596,to:612},
-{name:"補充代理航備品車備品／補充辦公室庫存",from:612,to:622},
-{name:"每日送洗及回收制服／補充 RO 水桶",from:622,to:632},
-{name:"各航班出入境運量輸入",from:632,to:641},
-{name:"航班艙單存檔／機場稅上傳",from:641,to:651},
-{name:"血壓機檢查",from:651,to:660},
-{name:"CALL 機清點",from:660,to:670}
+let lastAnalysis=null;
+
+// 第 1 頁派遣表三個人員區塊
+const STAFF_COLS=[
+ {name:"LEFT",min:25,max:315},
+ {name:"CENTER",min:315,max:580},
+ {name:"RIGHT",min:580,max:865}
 ];
-function esc(s){return String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
-function norm(s){return(s||"").replace(/\s+/g," ").trim();}
-function groupRows(items,tolerance=2.8){const rows=[];for(const item of [...items].sort((a,b)=>a.y-b.y||a.x-b.x)){let row=rows.find(r=>Math.abs(r.y-item.y)<=tolerance);if(!row){row={y:item.y,items:[]};rows.push(row);}row.items.push(item);}return rows.sort((a,b)=>a.y-b.y);}
-function cellText(row,min,max){return norm(row.items.filter(i=>i.x>=min&&i.x<max).sort((a,b)=>a.x-b.x).map(i=>i.text).join(" "));}
-function category(code){const c=(code||"").toUpperCase();if(c.startsWith("F"))return"SUPV";if(c.startsWith("O"))return"OIC";if(c.startsWith("B"))return"B/G";if(c.startsWith("H"))return"COUNTER";if(c.startsWith("W"))return"LCO";if(c.startsWith("R"))return"RC";if(c.startsWith("C"))return"CIC";if(c.startsWith("L"))return"L/F";if(c.startsWith("T"))return"TKT";return"OTHER";}
-function parseStaff(rows){const staff=[],seen=new Set();for(const row of rows){for(const col of STAFF_COLS){const txt=cellText(row,col.min,col.max);const m=txt.match(/\b([A-Z][A-Z0-9]{0,5})\s+(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})\s+([\u4e00-\u9fff]{2,4})\s+(\d{1,2}:\d{1,2})\b/);if(!m)continue;const p={code:m[1],start:m[2],end:m[3],name:m[4],wh:m[5],role:category(m[1]),source:txt};const key=[p.code,p.start,p.end,p.name].join("|");if(!seen.has(key)){seen.add(key);staff.push(p);}}}return staff;}
-function minutesBetween(start,end){const a=start.split(":").map(Number),b=end.split(":").map(Number);let d=(b[0]*60+b[1])-(a[0]*60+a[1]);if(d<0)d+=1440;return d;}
-function formatMinutes(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
-function formatChineseMinutes(m){return Math.floor(m/60)+"小時"+(m%60?m%60+"分鐘":"");}
-function isTarget(s){return/許方綾|方綾/.test(s||"");}
-function renderPersonal(staff){const p=staff.find(x=>x.name===TARGET)||staff.find(x=>isTarget(x.name));if(!p){$("personal").innerHTML='<div class="panel-head"><h3>PERSONAL SHIFT</h3><span class="num">01</span></div><div class="empty">未能從第 1 頁班表辨識許方綾。請核對原始 PDF，資料不會猜測。</div>';return null;}const mins=minutesBetween(p.start,p.end),ot=Math.max(0,mins-480);$("personal").innerHTML=`<div class="panel-head"><h3>PERSONAL SHIFT</h3><span class="num">01</span></div><div class="primary-time">${esc(p.start)} — ${esc(p.end)}</div><div class="pills"><span class="pill green">${esc(p.code)}</span><span class="pill">${esc(p.name)}</span><span class="pill ${ot?'orange':'green'}">${ot?'OT +'+formatMinutes(ot):'NO OVERTIME'}</span></div><div class="data-line">工作崗位：${esc(p.role)}<br>排班時間：${formatChineseMinutes(mins)}<br>PDF W/H：${esc(p.wh)}</div><div class="hint" style="margin:10px 0 0">加班規則：超過 8 小時的部分；跨午夜已納入計算。</div>`;$("heroTime").textContent=p.start+" — "+p.end;$("heroCode").textContent=p.code;$("heroHours").textContent="DUTY HOURS "+formatMinutes(mins);$("heroOT").textContent=ot?"OT +"+formatMinutes(ot):"NO OVERTIME";return p;}
-function renderCrew(staff,self){if(!self){$("crewResults").innerHTML='<div class="empty">缺少本人班表，無法比對。</div>';return;}const list=staff.filter(p=>p.name!==TARGET&&p.start===self.start).sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant"));if(!list.length){$("crewResults").innerHTML='<div class="empty">沒有辨識到相同上班時間的人員。請核對 PDF 表格。</div>';return;}$("crewResults").innerHTML=list.map(p=>`<div class="crew-row"><div class="crew-name">${esc(p.name)}</div><div class="crew-meta">${esc(p.role)} · ${esc(p.code)}</div><div class="crew-sub">${esc(p.start)} — ${esc(p.end)}　/　W/H ${esc(p.wh)}</div></div>`).join("");}
-function parseFlights(rows){const flights=[];for(const row of rows){if(row.y<65||row.y>535)continue;const flight=cellText(row,85,150),time=cellText(row,150,190);if(!/^[A-Z0-9][A-Z0-9 .-]{2,10}$/i.test(flight)||!/^\d{2}:\d{2}(?:\+\d)?$/.test(time))continue;const cells={};for(const c of FLIGHT_COLS)cells[c.key]=cellText(row,c.min,c.max);flights.push({flight:flight.replace(/\.$/,""),time,cells});}return flights;}
-function renderFlights(flights){const mine=flights.filter(f=>Object.entries(f.cells).some(([k,v])=>!["flight","time","rmk"].includes(k)&&isTarget(v)));if(!mine.length){$("flightResults").innerHTML='<div class="empty">沒有辨識到方綾被安排的航班。請核對第二頁 FLIGHT 表。</div>';return;}const crewKeys=[["CIC","cic"],["CKIN","ckin"],["B/G","bg"],["CIQ","ciq"],["RC","rc"],["LD","ld"]];$("flightResults").innerHTML=mine.map(f=>{const position=Object.entries(f.cells).filter(([k,v])=>!["flight","time","rmk"].includes(k)&&isTarget(v)).map(([k])=>k.toUpperCase());const crew=crewKeys.filter(([label,key])=>f.cells[key]).map(([label,key])=>`<div><b>${label}</b>：${esc(f.cells[key])}</div>`).join("");return`<article class="flight-card"><div class="flight-head"><span class="flight-id">${esc(f.flight)}</span><span class="time">${esc(f.time)}</span></div><div class="flight-position">YOUR POSITION / ${esc(position.join(" + ")||"待確認")}</div><div class="flight-detail">${crew||"組員欄位待確認"}<div style="margin-top:7px"><b>本航班 CIC</b>：${esc(f.cells.cic||"未辨識")}<br><b>本航班 RC</b>：${esc(f.cells.rc||"未辨識")}</div></div></article>`;}).join("");}
-function renderDuties(rows,self){const hits=[];for(const d of DUTIES){const relevant=rows.filter(r=>r.y>=d.from&&r.y<d.to);const assignment=relevant.flatMap(r=>r.items.filter(i=>i.x>=300&&i.x<580).map(i=>i.text)).join(" ");if(isTarget(assignment))hits.push({name:d.name,assignment:norm(assignment)});}if(self&&self.role==="B/G"){const d=DUTIES[8];if(!hits.some(h=>h.name===d.name))hits.push({name:d.name,assignment:"當班 B/G（依班別規則）"});}if(!hits.length){$("dutyResults").innerHTML='<div class="empty">今日未辨識到明確指派給許方綾的 12 項小 DUTY。沒有指派的項目不會列出。</div>';return;}$("dutyResults").innerHTML=hits.map(h=>`<div class="duty-hit"><strong>今日被指派做${esc(h.name)}</strong><p>${esc(h.assignment)}</p></div>`).join("");}
-function renderSupervisors(staff){const roles=[["SUPV","SUPV"],["OIC","OIC"],["L/F","L/F"]];$("superResults").innerHTML='<div class="super-grid">'+roles.map(([label,role])=>{const list=staff.filter(p=>p.role===role);return`<div class="super-row"><div class="super-role">${label}</div><div class="super-detail">${list.length?list.map(p=>`${esc(p.name)}　<span class="muted">${esc(p.start)} — ${esc(p.end)}</span>`).join("<br>"):"資料待確認"}</div></div>`;}).join("")+"</div>";}
-function getDateMeta(rows){const row=rows.find(r=>r.y>65&&r.y<95);const text=row?row.items.sort((a,b)=>a.x-b.x).map(i=>i.text).join(" "):"";const m=text.match(/(\d{1,2})月\s*(\d{1,2})/);const wd=text.match(/星期[一二三四五六日天]/);return m?`${m[1]} / ${m[2]}　${wd?wd[0]:""}`:"ROSTER DATE / IMPORTED";}
-async function extractPage(page){const viewport=page.getViewport({scale:1});const content=await page.getTextContent();const items=[];for(const it of content.items){if(!it.str||!it.str.trim())continue;const pt=viewport.convertToViewportPoint(it.transform[4],it.transform[5]);items.push({x:pt[0],y:pt[1]-(it.height||0),text:it.str});}return groupRows(items);}
-function traceText(rows){return rows.map(r=>`y=${r.y.toFixed(1)} | `+r.items.sort((a,b)=>a.x-b.x).map(i=>`${i.x.toFixed(0)}:${i.text}`).join(" · ")).join("\n");}
-$("pdfFile").addEventListener("change",()=>{$("analyse").disabled=!$("pdfFile").files.length;$("status").textContent=$("pdfFile").files.length?"FILE READY / "+$("pdfFile").files[0].name:"AWAITING PDF_";$("status").className="status";});
-$("analyse").addEventListener("click",async()=>{const file=$("pdfFile").files[0];if(!file)return;$("analyse").disabled=true;$("status").className="status";$("status").textContent="READING PDF / MAPPING TABLE CELLS_";try{if(!window.pdfjsLib)throw new Error("PDF reader library did not load. Please check internet connection.");const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pages=[];for(let n=1;n<=pdf.numPages;n++)pages.push(await extractPage(await pdf.getPage(n)));const page1=pages[0]||[],page2=pages[1]||[];const staff=parseStaff(page1);const self=renderPersonal(staff);renderCrew(staff,self);const flights=parseFlights(page2);renderFlights(flights);renderDuties(page2,self);renderSupervisors(staff);$("recordDate").textContent=getDateMeta(page1);$("trace1").textContent=traceText(page1);$("trace2").textContent=traceText(page2);const warnings=[];if(!self)warnings.push("本人班表未辨識");if(!flights.length)warnings.push("航班表未辨識");if(flights.length&&!flights.some(f=>Object.values(f.cells).some(isTarget)))warnings.push("未在航班欄位找到方綾");$("quality").innerHTML=`<div class="pills"><span class="pill green">${staff.length} STAFF ROWS</span><span class="pill">${flights.length} FLIGHT ROWS</span><span class="pill">${pdf.numPages} PAGES</span></div><div class="${warnings.length?"warning":"empty"}">${warnings.length?warnings.map(esc).join("；"):"主要欄位已完成位置解析。請仍以原始派遣表核對人名、班別及工作指派。"}</div>`;$("status").className="status good";$("status").textContent=`ROSTER LOADED / ${pdf.numPages} PAGE(S) / ${staff.length} STAFF ROWS / ${flights.length} FLIGHTS_`;}catch(e){$("status").className="status warn";$("status").textContent="ANALYSIS ERROR / "+e.message;}finally{$("analyse").disabled=false;}});
+
+// 公司原班別代碼：依上班時間對照，不以延長後的下班時間判斷
+const SHIFT_START_MAP={
+ "05:00":"MW","06:00":"A","06:30":"B","07:00":"C",
+ "07:30":"D","08:00":"E","09:00":"G","10:00":"I",
+ "11:00":"K","12:00":"M","13:00":"O","14:00":"Q",
+ "15:00":"S","15:30":"T","16:00":"U","17:00":"W",
+ "17:30":"X","18:00":"NA","19:00":"NC","19:30":"ND",
+ "21:30":"NH","22:30":"NJ","23:00":"NK"
+};
+
+const FLIGHT_COLS=[
+ {key:"flight",label:"FLIGHT",min:85,max:160},
+ {key:"time",label:"TIME",min:150,max:190},
+ {key:"rmk",label:"RMK",min:190,max:211},
+ {key:"cic",label:"CIC",min:211,max:250},
+ {key:"ckin",label:"CKIN",min:250,max:315},
+ {key:"bg",label:"B/G",min:315,max:430},
+ {key:"ciq",label:"CIQ",min:430,max:480},
+ {key:"rc",label:"RC",min:480,max:540},
+ {key:"ld",label:"LD",min:540,max:580}
+];
+
+const DUTIES=[
+ {name:"空橋申請表",from:546,to:555},
+ {name:"人數預報表／安檢版報表／航務運量填寫",from:555,to:565},
+ {name:"抄載運／星期五寄送 EMAIL",from:565,to:575},
+ {name:"MM EDITING",from:575,to:585},
+ {name:"補充豬卡",from:585,to:596},
+ {name:"值日生（辦公室／休息室）",from:596,to:612},
+ {name:"補充代理航備品車備品／補充辦公室庫存",from:612,to:622},
+ {name:"每日送洗及回收制服／補充 RO 水桶",from:622,to:632},
+ {name:"各航班出入境運量輸入",from:632,to:641},
+ {name:"航班艙單存檔／機場稅上傳",from:641,to:651},
+ {name:"血壓機檢查",from:651,to:660},
+ {name:"CALL 機清點",from:660,to:670}
+];
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function norm(s){return (s||"").replace(/\s+/g," ").trim();}
+
+function groupRows(items,tolerance=4.2){
+ const rows=[];
+ for(const item of [...items].sort((a,b)=>a.y-b.y||a.x-b.x)){
+  let row=rows.find(r=>Math.abs(r.y-item.y)<=tolerance);
+  if(!row){row={y:item.y,items:[]};rows.push(row);}
+  row.items.push(item);
+ }
+ return rows.sort((a,b)=>a.y-b.y);
+}
+
+function cellText(row,min,max){
+ return norm(row.items.filter(i=>i.x>=min&&i.x<max)
+  .sort((a,b)=>a.x-b.x).map(i=>i.text).join(" "));
+}
+function cellItems(row,min,max){
+ return row.items.filter(i=>i.x>=min&&i.x<max).sort((a,b)=>a.x-b.x);
+}
+
+function category(code){
+ const c=(code||"").toUpperCase();
+ if(c.startsWith("F"))return "SUPV";
+ if(c.startsWith("O"))return "OIC";
+ if(c.startsWith("B"))return "B/G";
+ if(c.startsWith("H"))return "COUNTER";
+ if(c.startsWith("W"))return "LCO";
+ if(c.startsWith("R"))return "RC";
+ if(c.startsWith("C"))return "CIC";
+ if(c.startsWith("L"))return "L/F";
+ if(c.startsWith("T"))return "TKT";
+ return "OTHER";
+}
+
+function parseStaff(rows){
+ const staff=[];
+ const seen=new Set();
+ for(const row of rows){
+  for(const col of STAFF_COLS){
+   const txt=cellText(row,col.min,col.max);
+   const m=txt.match(/\b([A-Z][A-Z0-9]{0,5})\s+(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})\s+([\u4e00-\u9fff]{2,4})\s+(\d{1,2}:\d{1,2})\b/);
+   if(!m)continue;
+   const p={
+    code:m[1],start:m[2],end:m[3],name:m[4],wh:m[5],
+    role:category(m[1]),
+    shiftCode:SHIFT_START_MAP[m[2]]||"未對照",
+    source:txt,y:row.y
+   };
+   const key=[p.code,p.start,p.end,p.name].join("|");
+   if(!seen.has(key)){seen.add(key);staff.push(p);}
+  }
+ }
+ return staff;
+}
+
+function minutesBetween(start,end){
+ const a=start.split(":").map(Number),b=end.split(":").map(Number);
+ let d=(b[0]*60+b[1])-(a[0]*60+a[1]);
+ if(d<0)d+=1440;
+ return d;
+}
+function formatMinutes(m){
+ return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+}
+function formatChineseMinutes(m){
+ return Math.floor(m/60)+"小時"+(m%60?m%60+"分鐘":"");
+}
+function isTarget(s){return /許方綾|方綾/.test(s||"");}
+
+function renderPersonal(staff,meta){
+ const p=staff.find(x=>x.name===TARGET)||staff.find(x=>isTarget(x.name));
+ if(!p){
+  $("personal").innerHTML='<div class="panel-head"><h3>PERSONAL SHIFT</h3><span class="num">01</span></div><div class="empty">未能從第 1 頁班表辨識許方綾。請核對原始 PDF，資料不會猜測。</div>';
+  return null;
+ }
+ const mins=minutesBetween(p.start,p.end),ot=Math.max(0,mins-480);
+ $("personal").innerHTML=`
+ <div class="panel-head"><h3>PERSONAL SHIFT</h3><span class="num">01</span></div>
+ <div class="primary-time">${esc(p.start)} — ${esc(p.end)}</div>
+ <div class="pills">
+  <span class="pill green">原班別 ${esc(p.shiftCode)}</span>
+  <span class="pill">${esc(p.code)}</span>
+  <span class="pill">${esc(p.name)}</span>
+  <span class="pill ${ot?'orange':'green'}">${ot?'OT +'+formatMinutes(ot):'NO OVERTIME'}</span>
+ </div>
+ <div class="data-line">
+  工作崗位：${esc(p.role)}<br>
+  公司原班別代碼：${esc(p.shiftCode)}（依上班時間對照）<br>
+  派遣表工作崗位代碼：${esc(p.code)}<br>
+  排班時間：${formatChineseMinutes(mins)}<br>
+  PDF W/H：${esc(p.wh)}
+ </div>
+ <div class="hint" style="margin:10px 0 0">加班規則：超過 8 小時的部分；跨午夜已納入計算。</div>`;
+ $('heroTime').textContent=p.start+" — "+p.end;
+ $('heroCode').textContent=p.shiftCode;
+ $('heroRole').textContent="POSITION / "+p.role;
+ $('heroHours').textContent="DUTY "+formatMinutes(mins);
+ $('heroOT').textContent=ot?"OT +"+formatMinutes(ot):"NO OT";
+ $('heroState').textContent="LOG SAVED";
+ return p;
+}
+
+function renderCrew(staff,self){
+ if(!self){
+  $('crewResults').innerHTML='<div class="empty">缺少本人班表，無法比對。</div>';
+  return;
+ }
+ // 同班人員只比對上班時間；下班時間不同也列入
+ const list=staff.filter(p=>p.name!==self.name&&p.start===self.start)
+  .sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));
+ const matchedCode=self.shiftCode;
+ const head=`
+ <div class="pills">
+  <span class="pill green">我的原班別代碼 ${esc(matchedCode)}</span>
+  <span class="pill">上班 ${esc(self.start)}</span>
+  <span class="pill">${list.length} 位同班人員</span>
+ </div>`;
+ if(!list.length){
+  $('crewResults').innerHTML=head+`
+  <div class="empty">已解析 ${staff.length} 位員工。依公司原班別對照表，你的原班別代碼為
+  <b style="color:var(--lime)">${esc(matchedCode)}</b>（${esc(self.start)} 上班）。
+  目前沒有其他員工在同一時間上班。</div>`;
+ }else{
+  $('crewResults').innerHTML=head+list.map(p=>`
+  <div class="crew-row">
+   <div class="crew-name">${esc(p.name)}</div>
+   <div class="crew-meta">${esc(p.role)} · ${esc(p.shiftCode)}</div>
+   <div class="crew-sub">派遣代碼 ${esc(p.code)}　${esc(p.start)} — ${esc(p.end)}　/　W/H ${esc(p.wh)}</div>
+  </div>`).join('');
+ }
+ const all=staff.slice().sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name,'zh-Hant'));
+ $('crewResults').innerHTML+=`
+ <details class="trace">
+  <summary>ALL STAFF / SHIFT CODE INDEX（全部員工原班別代碼）</summary>
+  <div style="margin-top:8px">${all.map(p=>`
+   <div class="crew-row">
+    <div class="crew-name">${esc(p.name)}</div>
+    <div class="crew-meta">${esc(p.shiftCode)} · ${esc(p.role)}</div>
+    <div class="crew-sub">${esc(p.start)} — ${esc(p.end)}　/　工作崗位代碼 ${esc(p.code)}</div>
+   </div>`).join('')}</div>
+ </details>`;
+}
+
+function parseFlights(rows){
+ const flights=[];
+ for(const row of rows){
+  if(row.y<65||row.y>535)continue;
+  const flight=cellText(row,85,150),time=cellText(row,150,190);
+  if(!/^[A-Z0-9][A-Z0-9 .-]{2,10}$/i.test(flight)||!/^\d{2}:\d{2}(?:\+\d)?$/.test(time))continue;
+  const cells={};
+  for(const c of FLIGHT_COLS)cells[c.key]=cellText(row,c.min,c.max);
+  flights.push({
+   flight:flight.replace(/\.$/,''),time,cells,y:row.y,
+   source:row.items.map(i=>i.text).join(' | ')
+  });
+ }
+ return flights;
+}
+
+function renderFlights(flights){
+ const mine=flights.filter(f=>Object.entries(f.cells).some(([k,v])=>
+  k!=="flight"&&k!=="time"&&k!=="rmk"&&isTarget(v)
+ ));
+ if(!mine.length){
+  $('flightResults').innerHTML='<div class="empty">沒有辨識到方綾被安排的航班。請核對第二頁 FLIGHT 表。</div>';
+  return;
+ }
+ $('flightResults').innerHTML=mine.map(f=>{
+  const position=Object.entries(f.cells)
+   .filter(([k,v])=>!['flight','time','rmk'].includes(k)&&isTarget(v))
+   .map(([k])=>k.toUpperCase());
+  const crewKeys=[['CIC','cic'],['CKIN','ckin'],['B/G','bg'],['CIQ','ciq'],['RC','rc'],['LD','ld']];
+  const crew=crewKeys.filter(([label,key])=>f.cells[key])
+   .map(([label,key])=>`<div><b>${label}</b>：${esc(f.cells[key])}</div>`).join('');
+  return `
+  <article class="flight-card">
+   <div class="flight-head"><span class="flight-id">${esc(f.flight)}</span><span class="time">${esc(f.time)}</span></div>
+   <div class="flight-position">YOUR POSITION / ${esc(position.join(' + ')||'待確認')}</div>
+   <div class="flight-detail">${crew||'組員欄位待確認'}
+    <div style="margin-top:7px">
+     <b>本航班 CIC</b>：${esc(f.cells.cic||'未辨識')}<br>
+     <b>本航班 RC</b>：${esc(f.cells.rc||'未辨識')}
+    </div>
+   </div>
+  </article>`;
+ }).join('');
+}
+
+function renderDuties(rows,self){
+ const hits=[];
+ for(const d of DUTIES){
+  const relevant=rows.filter(r=>r.y>=d.from&&r.y<d.to);
+  const assignment=relevant.flatMap(r=>r.items.filter(i=>i.x>=300&&i.x<580).map(i=>i.text)).join(' ');
+  if(isTarget(assignment))hits.push({name:d.name,assignment:norm(assignment)});
+ }
+ if(self&&self.role==='B/G'){
+  const d=DUTIES[8];
+  if(!hits.some(h=>h.name===d.name))hits.push({name:d.name,assignment:'當班 B/G（依班別規則）'});
+ }
+ if(!hits.length){
+  $('dutyResults').innerHTML='<div class="empty">今日未辨識到明確指派給許方綾的 12 項小 DUTY。沒有指派的項目不會列出。</div>';
+  return;
+ }
+ $('dutyResults').innerHTML=hits.map(h=>`
+ <div class="duty-hit">
+  <strong>今日被指派做${esc(h.name)}</strong>
+  <p>${esc(h.assignment)}</p>
+ </div>`).join('');
+}
+
+function renderSupervisors(staff){
+ const roles=[['SUPV','SUPV'],['OIC','OIC'],['L/F','L/F']];
+ $('superResults').innerHTML='<div class="super-grid">'+roles.map(([label,role])=>{
+  const list=staff.filter(p=>p.role===role);
+  return `<div class="super-row">
+   <div class="super-role">${label}</div>
+   <div class="super-detail">${list.length?list.map(p=>`${esc(p.name)}　<span class="muted">${esc(p.start)} — ${esc(p.end)}</span>`).join('<br>'):'資料待確認'}</div>
+  </div>`;
+ }).join('')+'</div>';
+}
+
+function getDateMeta(rows){
+ const all=rows.flatMap(r=>r.items).map(i=>i.text).join(' ');
+ const m=all.match(/(\d{1,2})月\s*(\d{1,2})/);
+ const wd=all.match(/星期[一二三四五六日天]/);
+ if(m)return `${m[1]} / ${m[2]}　${wd?wd[0]:''}`;
+ return 'ROSTER DATE / IMPORTED';
+}
+
+async function extractPage(page){
+ const viewport=page.getViewport({scale:1});
+ const content=await page.getTextContent();
+ const items=[];
+ for(const it of content.items){
+  if(!it.str||!it.str.trim())continue;
+  const pt=viewport.convertToViewportPoint(it.transform[4],it.transform[5]);
+  items.push({x:pt[0],y:pt[1]-(it.height||0),text:it.str});
+ }
+ return groupRows(items);
+}
+
+function traceText(rows){
+ return rows.map(r=>`y=${r.y.toFixed(1)} | `+
+  r.items.sort((a,b)=>a.x-b.x).map(i=>`${i.x.toFixed(0)}:${i.text}`).join(' · ')
+ ).join('\n');
+}
+
+function renderRoster(page1,page2,pageCount=2,fileName="",restored=false){
+ const staff=parseStaff(page1);
+ const self=renderPersonal(staff,page1);
+ const flights=parseFlights(page2);
+ renderCrew(staff,self);
+ renderFlights(flights);
+ renderDuties(page2,self);
+ renderSupervisors(staff);
+ $('recordDate').textContent=getDateMeta(page1);
+ $('trace1').textContent=traceText(page1);
+ $('trace2').textContent=traceText(page2);
+ const warnings=[];
+ if(!self)warnings.push('本人班表未辨識');
+ if(!flights.length)warnings.push('航班表未辨識');
+ if(flights.length&&!flights.some(f=>Object.values(f.cells).some(isTarget)))warnings.push('未在航班欄位找到方綾');
+ $('quality').innerHTML=`
+ <div class="pills">
+  <span class="pill green">${staff.length} STAFF ROWS</span>
+  <span class="pill">${flights.length} FLIGHT ROWS</span>
+  <span class="pill">${pageCount} PAGES</span>
+ </div>
+ <div class="${warnings.length?'warning':'empty'}">${warnings.length?warnings.map(esc).join('；'):'主要欄位已解析。仍請以原始派遣表核對人名及工作指派。'}</div>`;
+ $('status').className='status good';
+ $('status').textContent=(restored?'RESTORED FROM THIS IPHONE / ':'ROSTER LOADED / ')+
+  `${pageCount} PAGE(S) / ${staff.length} STAFF ROWS / ${flights.length} FLIGHTS${fileName?' / '+fileName:''}_`;
+ $('heroState').textContent=restored?'LOCAL LOG':'LOG SAVED';
+ lastAnalysis={staff,flights,page1,page2};
+}
+
+$('pdfFile').addEventListener('change',()=>{
+ $('analyse').disabled=!$('pdfFile').files.length;
+ $('status').textContent=$('pdfFile').files.length?'FILE READY / '+$('pdfFile').files[0].name:'AWAITING PDF_';
+ $('status').className='status';
+});
+
+function openRosterDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return;}
+  const req=indexedDB.open('PersonalRosterAI',1);
+  req.onupgradeneeded=()=>{
+   if(!req.result.objectStoreNames.contains('rosters'))req.result.createObjectStore('rosters');
+  };
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+async function saveSnapshot(snapshot){
+ let idbSaved=false;
+ try{
+  const db=await openRosterDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('rosters','readwrite');
+   tx.objectStore('rosters').put(snapshot,'latest');
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+  idbSaved=true;
+ }catch(e){}
+ try{localStorage.setItem('personalRosterAI_v6',JSON.stringify(snapshot));}catch(e){}
+ if(!idbSaved&&!localStorage.getItem('personalRosterAI_v6'))
+  throw new Error('Safari 無法保存資料。請確認不是私人瀏覽模式，並允許網站資料儲存。');
+}
+
+async function loadSnapshot(){
+ try{
+  const db=await openRosterDB();
+  const value=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('rosters','readonly');
+   const req=tx.objectStore('rosters').get('latest');
+   req.onsuccess=()=>resolve(req.result||null);
+   req.onerror=()=>reject(req.error);
+  });
+  db.close();
+  if(value)return value;
+ }catch(e){}
+ try{
+  const raw=localStorage.getItem('personalRosterAI_v6')||localStorage.getItem('personalRosterAI_v5');
+  return raw?JSON.parse(raw):null;
+ }catch(e){return null;}
+}
+
+$('analyse').addEventListener('click',async()=>{
+ const file=$('pdfFile').files[0];
+ if(!file)return;
+ $('analyse').disabled=true;
+ $('status').className='status';
+ $('status').textContent='READING PDF / DECODING STAFF BLOCKS_';
+ try{
+  if(!window.pdfjsLib)throw new Error('PDF reader library did not load. Please check internet connection.');
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const pages=[];
+  for(let n=1;n<=pdf.numPages;n++)pages.push(await extractPage(await pdf.getPage(n)));
+  const page1=pages[0]||[],page2=pages[1]||[];
+  renderRoster(page1,page2,pdf.numPages,file.name,false);
+  const snapshot={
+   version:6,savedAt:new Date().toISOString(),
+   fileName:file.name,pageCount:pdf.numPages,page1,page2
+  };
+  await saveSnapshot(snapshot);
+  $('status').textContent+=' / SAVED ON THIS IPHONE UNTIL NEXT PDF_';
+ }catch(e){
+  $('status').className='status warn';
+  $('status').textContent='ANALYSIS / SAVE ERROR · '+e.message;
+ }finally{
+  $('analyse').disabled=false;
+ }
+});
+
+(async()=>{
+ try{
+  const saved=await loadSnapshot();
+  if(saved&&Array.isArray(saved.page1)&&Array.isArray(saved.page2)){
+   renderRoster(saved.page1,saved.page2,saved.pageCount||2,saved.fileName||'',true);
+   if(saved.version!==6){
+    try{await saveSnapshot({...saved,version:6});}catch(e){}
+   }
+   $('status').textContent='LOCAL LOG RESTORED / '+(saved.fileName||'SAVED ROSTER')+' / REUPLOAD ONLY TO UPDATE_';
+  }
+ }catch(e){
+  $('status').className='status warn';
+  $('status').textContent='SAVED LOG COULD NOT BE RESTORED / '+e.message;
+ }
+})();
 </script>
 </body>
 </html>

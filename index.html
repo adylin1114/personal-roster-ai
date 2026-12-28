@@ -3,360 +3,259 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1b3041">
-<title>Personal Roster AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171715">
+<title>Personal Roster AI — Flight Log</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
+:root{--paper:#f2efe7;--ink:#202321;--muted:#77766f;--line:#d2cec3;--orange:#e45d35;--lime:#c8f169;--dark:#222522;--white:#fbfaf6}
 *{box-sizing:border-box}
-body{margin:0;background:#f2f4f6;color:#263746;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-header{background:#1b3041;color:white;padding:26px 20px}
-header small{letter-spacing:2px;color:#bdccd6}
-h1{font-size:25px;margin:10px 0}
-header p{margin:0;color:#d3dce3}
-main{max-width:700px;margin:auto;padding:16px}
-.card{background:white;border-radius:16px;padding:18px;margin-bottom:15px;box-shadow:0 3px 14px #00000009}
-h2{font-size:18px;margin:0 0 14px}
-h3{font-size:15px;margin:12px 0 6px}
-p{line-height:1.6}
-.muted{color:#75838e;font-size:13px}
-input[type=file]{width:100%;padding:13px;border:1px dashed #9aabb8;border-radius:10px;background:#fafbfc}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#24475d;color:white;font-size:16px;margin-top:12px}
-button:disabled{opacity:.5}
-.status{font-size:14px;margin-top:12px;line-height:1.6}
-.result{background:#f7f9fa;border-radius:10px;padding:13px;margin-top:10px;line-height:1.8;overflow-wrap:anywhere}
-.tag{display:inline-block;background:#e8eef2;border-radius:20px;padding:3px 9px;font-size:12px;margin:2px}
-.good{background:#e2f3e9;color:#21633b}
-.warn{background:#fff1d8;color:#875400}
-.bad{background:#fbe7e7;color:#9a3333}
-.row{padding:10px 0;border-bottom:1px solid #e9edf0}
-.row:last-child{border:0}
-.big{font-size:24px;font-weight:700;color:#1b3041}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #e8edf0;vertical-align:top}
-th{color:#657480}
-textarea{width:100%;min-height:150px;border:1px solid #d7e0e6;border-radius:10px;padding:10px;font-size:12px}
-details{margin-top:10px}
-footer{text-align:center;color:#87939b;font-size:12px;padding:20px}
+body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+.mono,.eyebrow,.flight-no,.time,.stamp,.code,.logline,.english{font-family:"Courier Prime","Courier New",monospace}
+header{background:#fff;color:var(--ink);padding:24px 22px 12px;position:relative;overflow:hidden}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#77766f}
+h1{font:700 32px/1.15 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-1px;margin:14px 0 7px}
+.sub{color:#77766f;font-size:14px;margin:0}
+.header-meta{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:11px;border-top:1px solid #e3dfd5;color:#88857d;font:11px "Courier Prime",monospace}
+main{max-width:720px;margin:auto;padding:12px 14px 38px}
+.panel{background:var(--white);border:0;border-radius:22px;padding:20px;margin:0 0 14px;box-shadow:0 5px 22px #28251b0b}
+.panel.dark{background:var(--dark);color:#f7f4eb;border-color:var(--dark)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-head h2{font:700 13px "Courier Prime",monospace;letter-spacing:1px;margin:0}
+.index{color:var(--orange);font:700 13px "Courier Prime",monospace}
+.note{font-size:13px;color:var(--muted);line-height:1.65}
+input[type=file]{width:100%;font-size:13px;padding:13px;background:#faf9f5;border:1px dashed #bdb8ac;border-radius:12px}
+button{width:100%;border:0;background:var(--dark);color:white;padding:15px;margin-top:11px;border-radius:12px;font:700 13px "Courier Prime",monospace;letter-spacing:1px}
+button:disabled{opacity:.4}
+.status{font:12px "Courier Prime",monospace;line-height:1.6;margin-top:12px;color:var(--muted)}
+.status.ok{color:#427344}.status.warn{color:#a34e31}
+.hero{background:var(--paper);border-radius:26px;overflow:hidden;margin-bottom:14px}
+.hero-inner{padding:22px 20px 18px}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero-label{font:12px "Courier Prime",monospace;letter-spacing:1px;color:#77766f}
+.live{font-size:12px;color:var(--orange);font-weight:700}
+.hero-title{font-size:clamp(28px,8vw,43px);line-height:1.22;font-weight:800;letter-spacing:-1.3px;margin:20px 0 22px}
+.hero-date{display:flex;justify-content:space-between;align-items:center;color:#77766f;font-size:13px}
+.hero-code{font:700 24px "Courier Prime",monospace;color:var(--orange)}
+.hero-rule{border:0;border-top:1px solid #cbc6bb;margin:18px 0}
+.big-time{font:400 clamp(28px,7vw,42px) "Courier Prime",monospace;letter-spacing:-1.5px;margin:7px 0 10px}
+.hero-bottom{display:flex;justify-content:space-between;gap:10px;color:#77766f;font-size:13px}
+.hero-ot{color:var(--orange);font-weight:700}
+.hero-band{background:var(--orange);color:white;padding:12px 15px;font:700 12px "Courier Prime",monospace;letter-spacing:.3px}
+.tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tile{min-height:145px;border-radius:23px;padding:17px 15px;display:flex;flex-direction:column;justify-content:space-between}
+.tile.dark{background:var(--dark);color:#fff}
+.tile.light{background:#e8e5db;color:var(--ink)}
+.tile-kicker{font:12px "Courier Prime",monospace;color:var(--orange)}
+.tile.dark .tile-kicker{color:var(--lime)}
+.tile h3{font-size:21px;line-height:1.15;margin:15px 0 8px;letter-spacing:-.4px}
+.tile p{font-size:13px;margin:0;color:#77766f}
+.tile.dark p{color:#c6c8bd}
+.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font:12px "Courier Prime",monospace;padding:5px 9px;background:#ebe7dc;border-radius:20px}
+.pill.orange{background:#f8e2d9;color:#a8462d}.pill.lime{background:#e9f3d4;color:#445c1e}
+.rule{border:0;border-top:1px dashed var(--line);margin:14px 0}
+.data-row{padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.6}
+.data-row:last-child{border:0}
+.empty{color:var(--muted);font-size:13px;line-height:1.7}
+.assignment{border-left:3px solid var(--orange);padding:10px 13px;margin:10px 0;background:#f7f1e9;border-radius:0 10px 10px 0}
+.assignment strong{display:block;font-size:15px;margin-bottom:4px}
+.flight{padding:13px 0;border-bottom:1px dashed var(--line)}.flight:last-child{border:0}
+.flight-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.flight-no{font-weight:bold;font-size:17px}.time{font-size:13px;color:var(--orange)}
+.people{font-size:13px;line-height:1.8;margin-top:8px}
+.supervisor-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.supervisor{padding:12px;background:#30342d;border-left:2px solid var(--lime);border-radius:3px}
+.supervisor .role{font:700 13px "Courier Prime",monospace;letter-spacing:1px;color:var(--lime)}
+.supervisor .detail{font-size:13px;line-height:1.7;margin-top:5px;color:#f0eee5}
+details{margin-top:10px}summary{font-size:12px;color:var(--muted);cursor:pointer}
+.raw{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 "Courier Prime",monospace;background:#eeece5;padding:10px;margin-top:8px;max-height:260px;overflow:auto;color:#4c4b45}
+footer{text-align:center;padding:15px;color:#88857b;font:10px "Courier Prime",monospace;letter-spacing:1px}
 </style>
 </head>
 <body>
 <header>
-<small>PERSONAL WORK TOOL</small>
-<h1>Personal Roster AI</h1>
-<p>許方綾｜每日派遣工作助手</p>
+ <div class="eyebrow">PERSONAL FLIGHT RECORD / 001</div>
+ <h1>PERSONAL ROSTER AI</h1>
+ <p class="sub">許方綾｜每日派遣工作助手</p>
+ <div class="header-meta"><span>GROUND OPERATIONS</span><span>PRIVATE DUTY FILE</span></div>
 </header>
 <main>
-<section class="card">
-<h2>📄 匯入每日派遣表</h2>
-<p class="muted">選擇從 LINE 儲存到 iPhone「檔案」的 PDF。解析在瀏覽器本機進行。</p>
-<input id="file" type="file" accept="application/pdf">
-<button id="read" disabled>讀取並分析派遣表</button>
-<div id="status" class="status">請先選擇 PDF。</div>
-</section>
+ <section class="hero">
+  <div class="hero-inner">
+   <div class="hero-top"><span class="hero-label">PERSONAL FLIGHT RECORD</span><span class="live">● LIVE LOG</span></div>
+   <div class="hero-title">YOUR DUTY.<br>YOUR FLIGHT.</div>
+   <div class="hero-date"><span id="rosterDate">DAILY DUTY RECORD</span><span class="hero-code" id="heroCode">—</span></div>
+   <hr class="hero-rule">
+   <div class="big-time" id="heroTime">--:-- — --:--</div>
+   <div class="hero-bottom"><span id="heroHours">DUTY HOURS --:--</span><span class="hero-ot" id="heroOT">OT --</span></div>
+  </div>
+  <div class="hero-band">FLIGHT OPERATIONS / PERSONAL LOG</div>
+ </section>
+ <section class="tile-grid">
+  <div class="tile dark"><span class="tile-kicker">01 / CREW</span><div><h3>CREW LIST</h3><p>同上班時間人員</p></div></div>
+  <div class="tile light"><span class="tile-kicker">02 / FLIGHT</span><div><h3>FLIGHT LOG</h3><p>航班分工</p></div></div>
+  <div class="tile light"><span class="tile-kicker">03 / TASK</span><div><h3>MY DUTY</h3><p>個人工作指派</p></div></div>
+  <div class="tile dark"><span class="tile-kicker">04 / CONTROL</span><div><h3>SUPERVISION</h3><p>值班督導</p></div></div>
+ </section>
+ <section class="panel">
+  <div class="section-head"><h2>ROSTER INPUT</h2><span class="index">00 / PDF</span></div>
+  <p class="note">從 LINE 儲存到 iPhone「檔案」的派遣表 PDF。解析在瀏覽器本機執行；PDF 不會上傳到本網站。</p>
+  <input id="file" type="file" accept="application/pdf">
+  <button id="read" disabled>READ ROSTER / ANALYSE</button>
+  <div id="status" class="status">AWAITING PDF_</div>
+ </section>
 
-<section class="card">
-<h2>01｜我的班表</h2>
-<div id="personal" class="muted">等待匯入 PDF。</div>
-</section>
+ <section class="panel">
+  <div class="section-head"><h2>PERSONAL SHIFT</h2><span class="index">01</span></div>
+  <div id="personal" class="empty">等待匯入派遣表。</div>
+ </section>
 
-<section class="card">
-<h2>02｜相同上班時間的人員</h2>
-<p class="muted">只比較上班時間；下班時間不同也會列入。</p>
-<div id="colleagues" class="muted">等待分析。</div>
-</section>
+ <section class="panel">
+  <div class="section-head"><h2>SAME SIGN-ON CREW</h2><span class="index">02</span></div>
+  <p class="note">只比對相同上班時間；下班時間不同仍會列入。</p>
+  <div id="colleagues" class="empty">等待分析。</div>
+ </section>
 
-<section class="card">
-<h2>03｜我的航班分工</h2>
-<div id="flights" class="muted">等待分析。</div>
-</section>
+ <section class="panel">
+  <div class="section-head"><h2>FLIGHT ASSIGNMENT</h2><span class="index">03</span></div>
+  <div id="flights" class="empty">等待分析。</div>
+ </section>
 
-<section class="card">
-<h2>04｜我的 12 項小 DUTY</h2>
-<div id="duties" class="muted">等待分析。</div>
-</section>
+ <section class="panel">
+  <div class="section-head"><h2>MY DUTY NOTES</h2><span class="index">04</span></div>
+  <div id="duties" class="empty">等待分析。</div>
+ </section>
 
-<section class="card">
-<h2>05｜值班督導</h2>
-<div id="supervisors" class="muted">等待分析。</div>
-</section>
+ <section class="panel dark">
+  <div class="section-head"><h2>SUPERVISION / CONTROL</h2><span class="index" style="color:var(--lime)">05</span></div>
+  <div id="supervisors" class="empty" style="color:#c7c4b9">等待分析。</div>
+ </section>
 
-<section class="card">
-<h2>🔎 辨識資料檢查</h2>
-<p class="muted">以下保留 PDF 原始文字行，方便核對辨識結果。若資料不完整，請以原始 PDF 為準。</p>
-<details>
-<summary>查看第一頁文字行</summary>
-<div id="page1" class="result"></div>
-</details>
-<details>
-<summary>查看第二頁文字行</summary>
-<div id="page2" class="result"></div>
-</details>
-</section>
+ <section class="panel">
+  <div class="section-head"><h2>PARSE TRACE</h2><span class="index">DEBUG</span></div>
+  <p class="note">辨識結果若有疑問，可展開檢查 PDF 原始文字與座標。無法確認的資料不會被當成已指派。</p>
+  <details><summary>PAGE 01 / TEXT TRACE</summary><div id="page1" class="raw"></div></details>
+  <details><summary>PAGE 02 / TEXT TRACE</summary><div id="page2" class="raw"></div></details>
+ </section>
 </main>
-<footer>Personal Roster AI · V2 · Local PDF processing</footer>
-
+<footer>ROSTER RECEIVED. DUTY LOG UPDATED_</footer>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
-const $ = id => document.getElementById(id);
-let pages = [];
-
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $=id=>document.getElementById(id);
+let pageData=[];
 $("file").addEventListener("change",()=>{
-  $("read").disabled = !$("file").files.length;
-  $("status").textContent = $("file").files.length
-    ? "已選擇："+$("file").files[0].name
-    : "請先選擇 PDF。";
+ $("read").disabled=!$("file").files.length;
+ $("status").textContent=$("file").files.length?"FILE SELECTED / "+$("file").files[0].name:"AWAITING PDF_";
 });
-
-function clean(s){
-  return s.replace(/\s+/g," ").trim();
+function norm(s){return (s||"").replace(/\s+/g," ").trim()}
+function buildRows(items){
+ const a=items.map(i=>({text:i.str,x:i.transform[4],y:i.transform[5]})).filter(i=>i.text.trim());
+ a.sort((p,q)=>q.y-p.y||p.x-q.x);
+ const rows=[];
+ for(const it of a){
+  let r=rows.find(z=>Math.abs(z.y-it.y)<2.5);
+  if(!r){r={y:it.y,items:[]};rows.push(r)}
+  r.items.push(it);
+ }
+ return rows.map(r=>({y:r.y,items:r.items.sort((p,q)=>p.x-q.x),text:norm(r.items.map(x=>x.text).join(" "))}));
 }
-
-// 依照 PDF 文字座標將同一水平列的文字放在一起
-function makeLines(items){
-  const arr = items.map(it=>({
-    text:it.str,
-    x:it.transform[4],
-    y:it.transform[5]
-  })).filter(it=>it.text.trim());
-
-  arr.sort((a,b)=>b.y-a.y || a.x-b.x);
-  const lines=[];
-
-  for(const item of arr){
-    let line=lines.find(l=>Math.abs(l.y-item.y)<3);
-    if(!line){
-      line={y:item.y,items:[]};
-      lines.push(line);
-    }
-    line.items.push(item);
+function minOf(t){const [h,m]=t.split(":").map(Number);return h*60+m}
+function span(a,b){let x=minOf(a),y=minOf(b);if(y<x)y+=1440;return y-x}
+function hrs(n){return Math.floor(n/60)+"小時"+(n%60?String(n%60)+"分鐘":"")}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function findStaff(rows){
+ const out=[],seen=new Set();
+ const re=/\b([A-Z][A-Z0-9/]{1,7})\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})\s+([\u4e00-\u9fff]{2,4})\s+(\d{1,2}:\d{1,2})\b/g;
+ for(const row of rows){
+  let m;while((m=re.exec(row.text))!==null){
+   const p={role:m[1],start:m[2].padStart(5,"0"),end:m[3].padStart(5,"0"),name:m[4],wh:m[5],source:row.text,y:row.y};
+   const k=[p.role,p.start,p.end,p.name].join("|");if(!seen.has(k)){seen.add(k);out.push(p)}
   }
-
-  return lines
-    .map(line=>{
-      line.items.sort((a,b)=>a.x-b.x);
-      return clean(line.items.map(x=>x.text).join(" "));
-    })
-    .filter(Boolean);
+ }
+ return out;
 }
-
-function timeToMinutes(t){
-  const [h,m]=t.split(":").map(Number);
-  return h*60+m;
+function isTarget(s){return /許方綾|方綾/.test(s)}
+function renderShift(staff){
+ const p=staff.find(x=>x.name==="許方綾");
+ if(!p){$("personal").innerHTML='<span class="pill orange">NEEDS REVIEW</span><p class="empty">未能可靠辨識許方綾的班表。請核對 PDF 文字軌跡；不會猜測。</p>';return null}
+ const minutes=span(p.start,p.end),ot=Math.max(0,minutes-480);
+ $("personal").innerHTML=`<div class="big-time">${safe(p.start)} — ${safe(p.end)}</div><div class="meta-row"><span class="pill">${safe(p.role)}</span><span class="pill">許方綾</span><span class="pill orange">${ot?("OT +"+hrs(ot)):"NO OVERTIME"}</span></div><hr class="rule"><div class="data-row">排班工時：${hrs(minutes)}<br>PDF W/H：${safe(p.wh)}</div><div class="note">加班依指定規則：超過 8 小時的部分。</div><details><summary>查看來源文字列</summary><div class="raw">${safe(p.source)}</div></details>`;
+ $("heroTime").textContent=p.start+" — "+p.end;
+ $("heroCode").textContent=p.role;
+ $("heroHours").textContent="DUTY HOURS "+String(Math.floor(minutes/60)).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0");
+ $("heroOT").textContent=ot?"OT +"+String(Math.floor(ot/60)).padStart(2,"0")+":"+String(ot%60).padStart(2,"0"):"NO OVERTIME";
+ return p;
 }
-
-function duration(start,end){
-  let a=timeToMinutes(start);
-  let b=timeToMinutes(end);
-  if(b<a)b+=1440;
-  return b-a;
+function renderCrew(staff,self){
+ if(!self){$("colleagues").innerHTML='<div class="empty">缺少本人上班時間，無法比較。</div>';return}
+ const list=staff.filter(p=>p.name!=="許方綾"&&p.start===self.start);
+ if(!list.length){$("colleagues").innerHTML='<div class="empty">目前未從班表列中辨識到相同上班時間的同事。這不等於確定沒有人；請核對原始表格。</div>';return}
+ $("colleagues").innerHTML=list.map(p=>`<div class="data-row"><b>${safe(p.name)}</b>　<span class="pill">${safe(p.role)}</span><br><span class="mono">${safe(p.start)} — ${safe(p.end)}</span></div>`).join("");
 }
-
-function formatHours(minutes){
-  const h=Math.floor(minutes/60);
-  const m=minutes%60;
-  return m ? h+"小時"+m+"分鐘" : h+"小時";
+function renderFlights(rows){
+ const candidates=rows.filter(r=>isTarget(r.text)&&/\b[A-Z]{1,3}\s*-?\s*\d{2,4}\b/.test(r.text));
+ if(!candidates.length){$("flights").innerHTML='<div class="empty">未找到可同時核對方綾姓名與航班編號的資料列。請展開 PAGE 02 文字軌跡。</div>';return}
+ $("flights").innerHTML=candidates.map(r=>{
+  const f=(r.text.match(/\b[A-Z]{1,3}\s*-?\s*\d{2,4}\b/)||[])[0]||"";
+  const t=(r.text.match(/\b\d{2}:\d{2}(?:\+\d)?\b/)||[])[0]||"時間待確認";
+  return `<div class="flight"><div class="flight-top"><span class="flight-no">${safe(f)}</span><span class="time">${safe(t)}</span></div><div class="people">${safe(r.text)}</div><div class="note">CIC／RC／同航班完整組員：需依原始表格欄位座標核對，暫不自動推定。</div></div>`;
+ }).join("");
 }
-
-// 嘗試從班表列辨識：班別、時間、姓名、W/H
-function parseStaff(lines){
-  const people=[];
-  const name="許方綾";
-  const pattern=/([A-Z0-9]+)\s+(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})\s+([\u4e00-\u9fff]{2,4})\s+(\d{1,2}:\d{1,2})/g;
-
-  for(const line of lines){
-    let match;
-    while((match=pattern.exec(line))!==null){
-      people.push({
-        role:match[1],
-        start:match[2],
-        end:match[3],
-        name:match[4],
-        wh:match[5],
-        source:line
-      });
-    }
-  }
-
-  return people;
-}
-
-const dutyNames=[
-"空橋申請表",
-"人數預報表／安檢版報表／航務運量填寫",
-"抄載運／星期五寄送 EMAIL",
-"MM EDITING",
-"補充豬卡",
-"值日生－辦公室",
-"值日生－休息室",
-"補充代理航備品車備品／補充辦公室庫存",
-"每日送洗及回收制服／補充 RO 水桶",
-"各航班出入境運量輸入",
-"航班艙單存檔及機場稅上傳",
-"血壓機檢查",
-"CALL 機清點"
+const dutyDefs=[
+ ["空橋申請表",["空橋申請表","空橋申請"]],
+ ["人數預報／安檢版報表",["人數預報表","安檢版報表"]],
+ ["抄載運／寄送 EMAIL",["抄載運","寄送 EMAIL","寄送EMAIL"]],
+ ["MM EDITING",["MM EDITING"]],
+ ["補充豬卡",["補充豬卡"]],
+ ["值日生",["值日生"]],
+ ["代理航備品車／辦公室庫存",["代理航備品車","辦公室庫存"]],
+ ["制服送洗／RO 水桶",["送洗","RO 水桶","RO水桶"]],
+ ["各航班出入境運量輸入",["出入境運量"]],
+ ["航班艙單／機場稅上傳",["航班艙單","機場稅上傳"]],
+ ["血壓機檢查",["血壓機"]],
+ ["CALL 機清點",["CALL 機","CALL機"]]
 ];
-
-// 原始 PDF 的姓名簡稱可能只寫「方綾」
-function hasPerson(text){
-  return text.includes("許方綾") || text.includes("方綾");
+function renderDuties(rows){
+ const found=[];
+ for(const [name,keys] of dutyDefs){
+  const hit=rows.filter(r=>keys.some(k=>r.text.includes(k))&&isTarget(r.text));
+  if(hit.length)found.push({name,source:hit.map(x=>x.text)});
+ }
+ if(!found.length){$("duties").innerHTML='<div class="empty">目前沒有找到「工作名稱與方綾姓名同列」的明確指派，因此不列出空項目。若 PDF 將工作名稱與姓名放在不同欄位，仍需依座標校正後才能確認。</div>';return}
+ $("duties").innerHTML=found.map(x=>`<div class="assignment"><strong>今日被指派做${safe(x.name)}</strong><div class="note">${x.source.map(safe).join("<br>")}</div></div>`).join("");
 }
-
-function renderPersonal(people){
-  const p=people.find(x=>x.name==="許方綾");
-  if(!p){
-    $("personal").innerHTML=
-      '<span class="tag warn">尚未可靠辨識</span><p>找不到完整的「許方綾」班表資料。請核對原始 PDF。</p>';
-    return null;
-  }
-
-  const mins=duration(p.start,p.end);
-  const overtime=Math.max(0,mins-480);
-
-  $("personal").innerHTML=`
-    <div class="big">${p.start} – ${p.end}</div>
-    <p><span class="tag">${p.role}</span><span class="tag">${p.name}</span></p>
-    <div class="row">工作崗位／班別：${p.role}</div>
-    <div class="row">排班時間：${p.start} 至 ${p.end}</div>
-    <div class="row">依上下班時間計算：${formatHours(mins)}</div>
-    <div class="row">PDF W/H：${p.wh}</div>
-    <div class="row">${overtime>0
-      ? '<span class="tag warn">加班 '+formatHours(overtime)+'</span>'
-      : '<span class="tag good">無加班</span>'}</div>
-    <p class="muted">加班依你指定的規則：超過 8 小時的部分。跨午夜已計算。</p>
-    <details><summary>查看原始班表列</summary><p>${p.source}</p></details>`;
-  return p;
+function renderSupervisors(rows){
+ const defs=[["SUPV",/\bSUPV\b/],["OIC",/\bOIC\b/],["L/F",/\bL\/F\b/]];
+ $("supervisors").innerHTML='<div class="supervisor-grid">'+defs.map(([role,re])=>{
+  const hits=rows.filter(r=>re.test(r.text)&&/\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}/.test(r.text)&&/[\u4e00-\u9fff]{2,4}/.test(r.text));
+  const cleanHits=hits.filter(r=>!/(DUTY\s*W\/H|SUPV DUTY|OIC DUTY|L\/F DUTY)/i.test(r.text));
+  return `<div class="supervisor"><div class="role">${role}</div><div class="detail">${cleanHits.length?cleanHits.map(r=>safe(r.text)).join("<br>"):"資料待確認"}</div></div>`;
+ }).join("")+'</div>';
 }
-
-function renderColleagues(people,self){
-  if(!self){
-    $("colleagues").textContent="尚未取得許方綾的上班時間。";
-    return;
-  }
-  const matches=people.filter(p=>
-    p.name!=="許方綾" && p.start===self.start
-  );
-  if(!matches.length){
-    $("colleagues").textContent="沒有辨識到其他相同上班時間的人員，請核對原始表格。";
-    return;
-  }
-  $("colleagues").innerHTML=`
-    <p>許方綾上班時間：<b>${self.start}</b></p>
-    <table><tr><th>姓名</th><th>崗位／班別</th><th>時間</th></tr>
-    ${matches.map(p=>`<tr><td>${p.name}</td><td>${p.role}</td><td>${p.start}–${p.end}</td></tr>`).join("")}
-    </table>`;
-}
-
-function renderFlights(lines){
-  const rows=lines.filter(line=>hasPerson(line));
-  if(!rows.length){
-    $("flights").innerHTML='<span class="tag warn">尚未辨識到航班</span><p>請核對第二頁 FLIGHT 表格。</p>';
-    return;
-  }
-  $("flights").innerHTML=rows.map(line=>{
-    const flight=line.match(/[A-Z]{1,3}\s*-?\s*\d{2,4}/);
-    const time=line.match(/\d{2}:\d{2}(?:\+\d)?/);
-    return `<div class="row">
-      <b>${flight?flight[0]:"航班編號待確認"}</b>
-      <span class="tag">${time?time[0]:"時間待確認"}</span>
-      <p>${line}</p>
-      <p class="muted">CIC：需依 FLIGHT 表格欄位位置核對<br>RC：需依原始派遣表確認，未自動猜測。</p>
-    </div>`;
-  }).join("");
-}
-
-function renderDuties(lines){
-  const all=lines.join(" ");
-  const checks=[
-    ["空橋申請表",["空橋申請表"]],
-    ["人數預報表／安檢版報表／航務運量填寫",["人數預報表","安檢版報表","航務運量"]],
-    ["抄載運／星期五寄送 EMAIL",["抄載運","寄送EMAIL","寄送 EMAIL"]],
-    ["MM EDITING",["MM EDITING"]],
-    ["補充豬卡",["補充豬卡"]],
-    ["值日生－辦公室",["值日生","辦公室"]],
-    ["值日生－休息室",["值日生","休息室"]],
-    ["補充代理航備品車備品／補充辦公室庫存",["代理航備品車","辦公室庫存"]],
-    ["每日送洗及回收制服／補充 RO 水桶",["送洗","RO 水桶","RO水桶"]],
-    ["各航班出入境運量輸入",["出入境運量","當班B/G"]],
-    ["航班艙單存檔及機場稅上傳",["航班艙單","機場稅上傳"]],
-    ["血壓機檢查",["血壓機檢查"]],
-    ["CALL 機清點",["CALL 機清點","CALL機清點"]]
-  ];
-
-  $("duties").innerHTML=checks.map((d,i)=>{
-    const source=lines.filter(line=>
-      d[1].some(word=>line.includes(word))
-    );
-    const assigned=source.some(hasPerson);
-    return `<div class="row">
-      <b>${i+1}. ${d[0]}</b><br>
-      ${assigned
-        ? '<span class="tag good">找到方綾姓名</span>'
-        : '<span class="tag warn">未確認有指派</span>'}
-      ${source.length
-        ? `<details><summary>查看原始內容</summary><p>${source.join("<br>")}</p></details>`
-        : '<p class="muted">未辨識到此項目文字</p>'}
-    </div>`;
-  }).join("");
-}
-
-function renderSupervisors(lines){
-  const roles=["SUPV","OIC","L/F"];
-  $("supervisors").innerHTML=roles.map(role=>{
-    const rows=lines.filter(line=>{
-      if(role==="L/F")return /\bL\/F\b/.test(line);
-      return new RegExp("\\b"+role+"\\b").test(line);
-    });
-    return `<div class="row"><b>${role}</b>
-      ${rows.length
-        ? rows.map(x=>`<p>${x}</p>`).join("")
-        : '<p class="muted">未辨識到資料</p>'}
-    </div>`;
-  }).join("");
-}
-
 $("read").addEventListener("click",async()=>{
-  const file=$("file").files[0];
-  if(!file)return;
-
-  $("read").disabled=true;
-  $("status").textContent="正在讀取 PDF 並整理文字座標……";
-
-  try{
-    const pdf=await pdfjsLib.getDocument({
-      data:new Uint8Array(await file.arrayBuffer())
-    }).promise;
-
-    pages=[];
-    for(let i=1;i<=pdf.numPages;i++){
-      const page=await pdf.getPage(i);
-      const content=await page.getTextContent();
-      pages.push(makeLines(content.items));
-    }
-
-    const first=pages[0]||[];
-    const second=pages[1]||[];
-    const people=parseStaff(first);
-    const self=renderPersonal(people);
-
-    renderColleagues(people,self);
-    renderFlights(second);
-    renderDuties(second);
-    renderSupervisors(first);
-
-    $("page1").textContent=first.join("\n");
-    $("page2").textContent=second.join("\n");
-
-    $("status").textContent=
-      "完成讀取 "+pdf.numPages+" 頁。已產生五個查詢區塊。請逐項核對辨識結果。";
-
-  }catch(error){
-    $("status").textContent="讀取失敗："+error.message;
-  }finally{
-    $("read").disabled=false;
+ const f=$("file").files[0];if(!f)return;
+ $("read").disabled=true;$("status").className="status";$("status").textContent="READING PDF / EXTRACTING POSITIONS_";
+ try{
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  pageData=[];
+  for(let n=1;n<=pdf.numPages;n++){
+   const page=await pdf.getPage(n),content=await page.getTextContent();
+   pageData.push(buildRows(content.items));
   }
+  const p1=pageData[0]||[],p2=pageData[1]||[];
+  const staff=findStaff(p1),self=renderShift(staff);
+  renderCrew(staff,self);renderFlights(p2);renderDuties(p2);renderSupervisors(p1);
+  $("page1").textContent=p1.map(r=>`y=${r.y.toFixed(1)}  ${r.text}`).join("\n");
+  $("page2").textContent=p2.map(r=>`y=${r.y.toFixed(1)}  ${r.text}`).join("\n");
+  $("status").className="status ok";
+  $("status").textContent=`ROSTER RECEIVED / ${pdf.numPages} PAGE(S) / ${staff.length} STAFF ROW CANDIDATE(S). VERIFY BEFORE USE_`;
+ }catch(e){
+  $("status").className="status warn";$("status").textContent="READ ERROR / "+e.message;
+ }finally{$("read").disabled=false}
 });
 </script>
 </body>

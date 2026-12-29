@@ -10,7 +10,7 @@
 <meta name="application-name" content="Personal Roster AI">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Personal Roster AI · Flight Operations V10.12</title>
+<title>Personal Roster AI · Flight Operations V10.14</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,8 +30,8 @@ main{max-width:760px;margin:auto;padding:16px 14px 40px}.hero{background:var(--p
 .hero{padding-top:17px}.hero h2{display:none}.hero-date{margin-top:4px!important}.hero-time{font-size:clamp(36px,10vw,50px);font-weight:700;margin:15px 0 10px}.hero-foot{display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:11px;padding-bottom:15px}.hero-foot #heroRole{grid-column:1/-1;color:var(--muted)}.hero-band{background:var(--lime);padding:9px 19px}.quicklinks{display:flex;gap:8px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}.quicklinks a{flex:0 0 auto;text-decoration:none;border:1px solid var(--line);border-radius:30px;padding:7px 11px;color:var(--lime);font:11px var(--mono);letter-spacing:.5px}.quicklinks a:active{background:#39472b}.upload-panel{padding:14px 16px}.upload-panel .hint{margin-bottom:9px}.upload-panel .action{padding:11px;margin-top:8px}.upload-panel .panel-head{margin-bottom:8px}#personal{margin-top:0}#personal .primary-time{font-size:clamp(27px,8vw,36px)}#personal .hint{margin-top:8px!important}.panel:not(.upload-panel){padding:15px}.panel-head{margin-bottom:10px}.navgrid,.navtile{display:none}
 @media(min-width:620px){main{padding-left:22px;padding-right:22px}.panel{padding:20px}.navtile{min-height:98px}}
 
-.bottom-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#202320;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0005}
-.bottom-tabs .tab{appearance:none;background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 8px;font:700 10px var(--mono);letter-spacing:1px;min-height:52px}
+.bottom-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#202320;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0005}
+.bottom-tabs .tab{appearance:none;background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;font:700 9px var(--mono);letter-spacing:.4px;min-height:48px;white-space:nowrap}
 .bottom-tabs .tab.active{color:var(--lime)}
 .tab-icon{font-size:22px;line-height:1}
 body{padding-bottom:92px}
@@ -87,7 +87,7 @@ body{padding-bottom:92px}
 #overtimePage input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0 auto;min-width:0}
 #overtimePage input[type=date]::-webkit-calendar-picker-indicator{opacity:.8;filter:invert(85%) sepia(30%) saturate(700%) hue-rotate(30deg);margin:0 0 0 5px}
 #overtimePage .ot-quick-label{font:10px var(--mono);letter-spacing:1px;color:var(--muted);margin:14px 0 8px}
-#overtimePage .ot-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
+#overtimePage .ot-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
 #overtimePage .ot-quick button,#overtimePage .ot-secondary{min-width:0;border:1px solid #4a5347;border-radius:9px;background:#303730;color:var(--ink);padding:11px 4px;font:11px var(--mono);letter-spacing:.2px}
 #overtimePage .ot-quick button:active,#overtimePage .ot-secondary:active{border-color:var(--lime);color:var(--lime)}
 #overtimePage .action{margin-top:13px;min-height:50px;letter-spacing:1px}
@@ -131,7 +131,7 @@ body{padding-bottom:92px}
 @media(max-width:360px){#overtimePage .ot-readout{grid-template-columns:minmax(0,1fr) 72px}#overtimePage .ot-hud{height:78px;padding-left:9px}}
 
 
-/* V10.12 TEAM ROSTER */
+/* V10.14 TEAM ROSTER */
 #teamRosterPage .team-search{width:100%;height:44px;border:1px solid var(--line);border-radius:9px;background:#111713;color:var(--ink);padding:0 12px;margin:8px 0}
 #teamRosterPage .team-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #teamRosterPage .team-person{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#1b211c;min-width:0;font-size:12px}
@@ -147,7 +147,7 @@ body{padding-bottom:92px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.12</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.14</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -186,10 +186,10 @@ body{padding-bottom:92px}
 <div id="teamRosterPage" hidden>
  <section class="panel">
   <div class="panel-head"><h3>TEAM ROSTER / 人員追蹤</h3><span class="num">10</span></div>
-  <p class="hint">固定追蹤名單。每月上傳新班表後，舊月份資料會由新月份取代；目前版本先提供每日班別手動登錄與查閱，尚未啟用密集 Excel 截圖自動辨識。</p>
+  <p class="hint">固定追蹤名單。每月上傳新班表後，舊月份資料會由新月份取代；本版本保留既有手動登錄功能；7 張密集班表截圖的自動辨識與追蹤人員篩選尚未完成。</p>
   <div class="filebox"><label for="teamMonth">ROSTER MONTH / 班表月份</label><input id="teamMonth" type="month"></div>
   <div class="filebox"><label for="teamImages">UPLOAD ROSTER IMAGES / 選擇同一份 Excel 的多張截圖</label><input id="teamImages" type="file" accept="image/*" multiple></div>
-  <div class="status" id="teamImportStatus">選擇月份及截圖。圖片目前作為本次班表參考，不會自動讀取格子內容。</div>
+  <div class="status" id="teamImportStatus">選擇月份及截圖。注意：目前圖片不會自動讀取格子內容。</div>
  </section>
  <section class="panel">
   <div class="panel-head"><h3>TRACKING CREW / 追蹤名單</h3><span class="num" id="teamSelectedCount">57</span></div>
@@ -251,10 +251,10 @@ body{padding-bottom:92px}
 </div>
 </main>
 <nav class="bottom-tabs" aria-label="Main pages">
- <button class="tab active" id="tabDaily" type="button"><span class="tab-icon">✈</span><span>DAILY DUTY</span></button>
- <button class="tab" id="tabMonthly" type="button"><span class="tab-icon">▦</span><span>MONTHLY ROSTER</span></button>
- <button class="tab" id="tabOvertime" type="button"><span class="tab-icon">◷</span><span>OVERTIME</span></button>
- <button class="tab" id="tabTeam" type="button"><span class="tab-icon">♙</span><span>TEAM ROSTER</span></button>
+ <button class="tab active" id="tabDaily" type="button"><span class="tab-icon">✈</span><span>DUTY</span></button>
+ <button class="tab" id="tabMonthly" type="button"><span class="tab-icon">▦</span><span>ROSTER</span></button>
+ <button class="tab" id="tabOvertime" type="button"><span class="tab-icon">◷</span><span>OT</span></button>
+ <button class="tab" id="tabTeam" type="button"><span class="tab-icon">♙</span><span>TEAM</span></button>
 </nav>
 
 <script>
@@ -771,7 +771,7 @@ $("tabTeam").addEventListener("click",()=>showMainTab("team"));
 (async()=>{try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;await ensureShiftLookup();renderMonthly();}}catch(e){const status=$("structuredStatus");if(status){status.className="status warn";status.textContent="班別對照資料載入失敗："+(e&&e.message?e.message:String(e));}}})();
 
 
-// V10.12 TEAM ROSTER: saved tracking list and manually confirmed daily shift entries.
+// V10.14 TEAM ROSTER: saved tracking list and manually confirmed daily shift entries.
 const TEAM_PEOPLE=[["BZTD132", "許方綾"], ["BZTD014", "孔祥蘋"], ["BZTD036", "童郁婷"], ["BZTD040", "何振瑋"], ["BZTD068", "呂松霖"], ["BZTD128", "許育郁"], ["BZTD053", "黃建誠"], ["BZTD154", "李家豪"], ["BZTD037", "陳柏諺"], ["BZTD086", "蔡晏寧"], ["BZTD069", "吳家妤"], ["BZTD121", "余容安"], ["BZTD039", "蔡婉淳"], ["BZTD052", "魏君諺"], ["BZTD045", "黃彥誠"], ["BZTD051", "陳思佩"], ["BZTD106", "盧韻雯"], ["BZTD100", "張勝堡"], ["BZTD081", "靳雅雲"], ["BZTD061", "楊晏宇"], ["BZTD085", "劉芷麟"], ["BZTD130", "許茹雯"], ["BZTD149", "陳周彥汶"], ["BZTD054", "胡展慈"], ["BZTD087", "黎唯瑞"], ["BZTD135", "翁茂策"], ["BZTD156", "張君卉"], ["BZTD158", "周晏慈"], ["BZTD159", "劉雨柔"], ["BZTD101", "厲哲"], ["BZTD047", "吳律"], ["BZTD074", "楊芝婷"], ["BZTD170", "彭嘉媛"], ["BZTD073", "黃雨馨"], ["BZTD181", "楊帛緯"], ["BZTD196", "郭子楨"], ["BZTD178", "余坤憶"], ["BZTD184", "黎芷綾"], ["BZTD186", "陳一方"], ["BZTD189", "羅婭"], ["BZTD194", "陳靖璇"], ["BZTD187", "蕭弘昱"], ["BZTD192", "吳皇樺"], ["BZTD060", "李敏"], ["BZTD206", "劉祐瑄"], ["BZTD208", "史允揚"], ["BZTD210", "吳沛儀"], ["DDTD016", "翁堂詠"], ["BZTD153", "范姜勻"], ["BZTD142", "羅思媛"], ["BZTD058", "陳盛瀚"], ["BZTD071", "陳宥君"], ["BZTD057", "簡曼琦"], ["BZTD209", "陳映璇"], ["BZTD177", "羅名辰"], ["BZTD202", "李怡妏"], ["BZTD114", "葉昱彣"]];
 const TEAM_SELECTED_KEY="personalRosterAI_teamSelected_v1";
 const TEAM_RECORDS_KEY="personalRosterAI_teamRecords_v1";

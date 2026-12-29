@@ -10,7 +10,7 @@
 <meta name="application-name" content="Personal Roster AI">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Personal Roster AI · Flight Operations V10.15</title>
+<title>Personal Roster AI · Flight Operations V10.16</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,10 +133,14 @@ body{padding-bottom:92px}
 
 
 @media(max-width:520px){.topbar{padding:17px 16px 15px}.brandline{flex-wrap:wrap;align-items:flex-start;gap:9px}.brandline>div:first-child{width:100%;flex:1 1 100%}.status-chip{margin-top:2px;font-size:10px;padding:5px 9px}.eyebrow{font-size:10px;letter-spacing:1.4px}.brandline h1{font-size:20px;line-height:1.2}.subline{font-size:12px}}
+/* V10.16: stabilize document scrolling on iPhone Safari */
+html{scroll-behavior:auto!important;overflow-anchor:none;overscroll-behavior-y:none}
+body{overflow-anchor:none;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
+.topbar{position:relative;transform:none;will-change:auto}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.15</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.16</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -720,7 +724,7 @@ function showMainTab(which){
  const tabs={daily:"tabDaily",monthly:"tabMonthly",overtime:"tabOvertime"};
  Object.entries(pages).forEach(([key,id])=>$(id).hidden=key!==which);
  Object.entries(tabs).forEach(([key,id])=>$(id).classList.toggle("active",key===which));
- window.scrollTo(0,0);
+ window.scrollTo({top:0,left:0,behavior:"auto"});
 }
 $("tabDaily").addEventListener("click",()=>showMainTab("daily"));
 $("tabMonthly").addEventListener("click",()=>showMainTab("monthly"));
@@ -757,7 +761,7 @@ function renderOvertime(){
  $("otHistory").querySelectorAll("[data-ot-delete]").forEach(b=>b.addEventListener("click",()=>deleteOvertime(b.dataset.otDelete)));
 }
 function resetOvertimeForm(){overtimeEditingId=null;$("otDate").value=localISODate();$("otHours").value="";$("otMinutes").value="";$("otFormTitle").textContent="＋ ADD OVERTIME";$("otSave").textContent="SAVE OVERTIME";$("otCancelEdit").style.display="none";}
-function editOvertime(id){const x=overtimeEntries.find(v=>v.id===id);if(!x)return;overtimeEditingId=id;$("otDate").value=x.date;$("otHours").value=Math.floor(x.minutes/60);$("otMinutes").value=x.minutes%60;$("otFormTitle").textContent="EDIT OVERTIME";$("otSave").textContent="UPDATE OVERTIME";$("otCancelEdit").style.display="block";$("otStatus").textContent="正在編輯紀錄，儲存後會更新原紀錄。";window.scrollTo(0,0);}
+function editOvertime(id){const x=overtimeEntries.find(v=>v.id===id);if(!x)return;overtimeEditingId=id;$("otDate").value=x.date;$("otHours").value=Math.floor(x.minutes/60);$("otMinutes").value=x.minutes%60;$("otFormTitle").textContent="EDIT OVERTIME";$("otSave").textContent="UPDATE OVERTIME";$("otCancelEdit").style.display="block";$("otStatus").textContent="正在編輯紀錄，儲存後會更新原紀錄。";window.scrollTo({top:0,left:0,behavior:"auto"});}
 function deleteOvertime(id){const x=overtimeEntries.find(v=>v.id===id);if(!x)return;if(!confirm(`確定刪除 ${x.date} 的 ${formatMinutes(x.minutes)} 紀錄？`))return;overtimeEntries=overtimeEntries.filter(v=>v.id!==id);try{saveOvertimeEntries();renderOvertime();$("otStatus").textContent="紀錄已刪除。";}catch(e){$("otStatus").textContent="儲存失敗：請檢查 Safari 網站儲存空間。";}}
 function saveOvertimeForm(){
  const date=$("otDate").value;const hs=$("otHours").value.trim();const ms=$("otMinutes").value.trim();

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202320">
-<title>Personal Roster AI · Flight Operations V10.5</title>
+<title>Personal Roster AI · Flight Operations V10.7</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,7 +127,7 @@ body{padding-bottom:92px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.6</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.7</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -334,9 +334,14 @@ function resolveMonthlyShift(code){
  if(!raw||raw==="@"||raw==="OFF"||raw==="休")return {display:"休",raw,time:"",hours:0,ot:0,rest:true};
  if(raw==="特")return {display:"特",raw,time:"",hours:0,ot:0,rest:true,specialLeave:true};
  if(raw==="訓"||raw==="公"||raw==="投")return {display:raw,raw,time:"",hours:0,ot:0};
- // Calendar screenshots show bare codes (17A/22B/22D/15B), while the
- // company lookup table stores these as B-prefixed keys (B17A/B22B...).
- const lookup=raw.startsWith("H")?"B"+raw.slice(1):(SHIFT_LOOKUP[raw]?raw:"B"+raw);
+ // Resolve against the COMPLETE uploaded company workbook (all 3,024 codes).
+ // Prefer the exact original code (e.g. R17A); for bare calendar codes use B-prefix
+ // (17A -> B17A). H-prefixed codes map to the matching B code. If a prefix is
+ // present but no exact entry exists, try the suffix as a B-prefixed base code.
+ let lookup=raw;
+ if(raw.startsWith("H")) lookup="B"+raw.slice(1);
+ else if(!SHIFT_LOOKUP[lookup] && SHIFT_LOOKUP["B"+raw]) lookup="B"+raw;
+ else if(!SHIFT_LOOKUP[lookup] && raw.length>1 && SHIFT_LOOKUP["B"+raw.slice(1)]) lookup="B"+raw.slice(1);
  const times=SHIFT_LOOKUP[lookup];
  if(!times)return {display:raw,raw,time:"待確認",hours:0,ot:0,unknown:true};
  const [a,b]=times.map(t=>{const [h,m]=t.split(":").map(Number);return h*60+m;});
@@ -457,7 +462,7 @@ async function readMonthlyImage(){
       let code="";
       // Accept only codes present in the embedded company shift table.
       // This prevents OCR fragments such as 7A / 77A / 1L from becoming shifts.
-      const valid=matches.find(t=>SHIFT_LOOKUP[t] || SHIFT_LOOKUP["B"+t] || (t.startsWith("H")&&SHIFT_LOOKUP["B"+t.slice(1)]));
+      const valid=matches.find(t=>SHIFT_LOOKUP[t] || SHIFT_LOOKUP["B"+t] || (t.startsWith("H")&&SHIFT_LOOKUP["B"+t.slice(1)]) || (t.length>1&&SHIFT_LOOKUP["B"+t.slice(1)]));
       if(valid){code=valid;recognized++;}
       else if(/X/.test(compact)||/JUL/.test(compact)||leaveIcon){code="@";recognized++;}
       // Empty OCR is NOT proof of a rest day. Keep it for manual review.

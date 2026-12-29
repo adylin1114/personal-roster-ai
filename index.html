@@ -145,9 +145,12 @@ body{padding-bottom:92px}
 <div id="monthlyPage" hidden>
 <section class="panel">
  <div class="panel-head"><h3>MONTHLY ROSTER / MY CALENDAR</h3><span class="num">06</span></div>
- <p class="hint">每月只需上傳一次當月班表圖片。系統內建完整班別對照表，不需要再次上傳 Excel。辨識後可逐日修正代碼。</p>
- <div class="filebox"><input id="monthlyImage" type="file" accept="image/*"></div>
- <button class="action" id="readMonthly">READ MONTHLY ROSTER / ANALYSE</button>
+ <p class="hint">V10.8：優先上傳已整理成「日期／星期／班別」的文字表格截圖，可一次選取多張；系統合併日期、查詢班別時間並產生月曆。原始公司密集班表圖片仍保留舊辨識入口。</p>
+ <div class="filebox"><label for="structuredImages">UPLOAD DATE / SHIFT LIST SCREENSHOTS（可多選）</label><input id="structuredImages" type="file" accept="image/*" multiple></div>
+ <button class="action" id="readStructured">READ LIST SCREENSHOTS / BUILD CALENDAR</button>
+ <div class="status" id="structuredStatus">AWAITING DATE / SHIFT LIST SCREENSHOTS_</div>
+ <div class="divider"></div>
+ <details><summary>舊版：原始公司班表圖片辨識</summary><div class="filebox"><input id="monthlyImage" type="file" accept="image/*"></div><button class="action" id="readMonthly">READ ORIGINAL ROSTER / ANALYSE</button></details>
  <div class="status" id="monthlyStatus">AWAITING MONTHLY ROSTER IMAGE_</div>
 </section>
 <section class="panel">
@@ -331,7 +334,8 @@ function canonicalMonthlyCode(value){
 }
 function resolveMonthlyShift(code){
  const raw=canonicalMonthlyCode(code);
- if(!raw||raw==="@"||raw==="OFF"||raw==="休")return {display:"休",raw,time:"",hours:0,ot:0,rest:true};
+ if(!raw)return {display:"待確認",raw,time:"待確認",hours:0,ot:0,unknown:true};
+ if(raw==="@"||raw==="OFF"||raw==="休")return {display:"休",raw,time:"",hours:0,ot:0,rest:true};
  if(raw==="特")return {display:"特",raw,time:"",hours:0,ot:0,rest:true,specialLeave:true};
  if(raw==="訓"||raw==="公"||raw==="投")return {display:raw,raw,time:"",hours:0,ot:0};
  // Resolve against the COMPLETE uploaded company workbook (all 3,024 codes).
@@ -580,6 +584,100 @@ async function readMonthlyImage(){
  }catch(e){status.className="status warn";status.textContent="MONTHLY OCR ERROR · "+(e&&e.message?e.message:String(e));}
  finally{if(url)URL.revokeObjectURL(url);if(worker)await worker.terminate();button.disabled=false;}
 }
+async function readStructuredScreenshots(){
+ const files=[...($("structuredImages").files||[])];
+ const status=$("structuredStatus"),button=$("readStructured");
+ if(!files.length){status.textContent="請選取一張或多張日期／班別清單截圖。";return;}
+ button.disabled=true;status.className="status";status.textContent="READING LIST SCREENSHOTS_";
+ let worker;
+ try{
+  if(!window.Tesseract)throw new Error("OCR 元件尚未載入，請確認網路後重新整理。");
+  await ensureShiftLookup();
+  worker=await Tesseract.createWorker("eng+chi_sim");
+  await worker.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});
+  const found=new Map();let detectedYear=null,detectedMonth=null;const traces=[];
+  for(let fi=0;fi<files.length;fi++){
+   status.textContent="READING IMAGE "+(fi+1)+" / "+files.length;
+   const url=URL.createObjectURL(files[fi]);
+   try{
+    const img=new Image();img.src=url;await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;});
+    const result=await worker.recognize(img);const txt=String(result.data.text||"");traces.push("--- "+files[fi].name+" ---\n"+txt);
+    const ym=txt.match(/(20\d{2})\s*(?:年|\/|-|\.)\s*(0?[1-9]|1[0-2])\s*(?:月)?/);
+    if(ym){detectedYear=Number(ym[1]);detectedMonth=Number(ym[2]);}
+    const lines=txt.split(/\r?\n/);
+    for(const line of lines){
+     let dm=line.match(/(?:^|\D)(\d{1,2})\s*\/\s*(\d{1,2})(?:\D|$)/);
+     let day,tail;
+     if(dm){day=Number(dm[2]);tail=line.slice((dm.index||0)+dm[0].length).toUpperCase();}
+     else{
+      // Recover common Tesseract slash loss, e.g. "114 四 R22B" = 1/14.
+      const compactDate=line.match(/^\s*1(1[4-9]|2[0-9]|30|31)\s+(.*)$/);
+      if(!compactDate)continue;day=Number(compactDate[1]);tail=compactDate[2].toUpperCase();
+     }
+     if(day<1||day>31)continue;
+     let code="";
+     if(/[休体]/.test(tail))code="@";
+     else if(/\b(?:OFF|0FF|OF|X)\b/.test(tail))code="@";
+     else{
+      const tokens=tail.match(/[A-Z][A-Z0-9]{1,5}/g)||[];
+      for(const token of tokens){
+       const r=resolveMonthlyShift(token);
+       if(!r.unknown&&!r.rest){code=token;break;}
+      }
+     }
+     if(code){
+      const old=found.get(day);
+      if(!old||old.code===code)found.set(day,{code,source:fi+1});
+      else found.set(day,{code:"",conflict:[old.code,code]});
+     }
+    }
+   }finally{URL.revokeObjectURL(url);}
+  }
+  // A second sparse-text pass helps recover rows where OCR separates the date and its value.
+  // It only fills dates still missing; it never overwrites a clearer first-pass result.
+  await worker.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});
+  for(let fi=0;fi<files.length;fi++){
+   const url=URL.createObjectURL(files[fi]);
+   try{
+    const img=new Image();img.src=url;await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;});
+    const txt=String((await worker.recognize(img)).data.text||"");const lines=txt.split(/\r?\n/);
+    for(let i=0;i<lines.length;i++){
+     const dm=lines[i].match(/(?:^|\D)(1)\s*\/\s*(\d{1,2})(?:\D|$)/);if(!dm)continue;
+     const day=Number(dm[2]);if(day<1||day>31||found.has(day))continue;
+     for(let j=i+1;j<Math.min(lines.length,i+7);j++){
+      if(/(?:^|\D)1\s*\/\s*\d{1,2}(?:\D|$)/.test(lines[j]))break;
+      const t=lines[j].toUpperCase();let code="";
+      if(/[休体]/.test(t))code="@";
+      else{const tokens=t.match(/[A-Z][A-Z0-9]{1,5}/g)||[];for(const token of tokens){const r=resolveMonthlyShift(token);if(!r.unknown&&!r.rest){code=token;break;}}}
+      if(code){found.set(day,{code,source:"sparse"});break;}
+     }
+    }
+   }finally{URL.revokeObjectURL(url);}
+  }
+  if(!detectedYear||!detectedMonth){
+   const answer=prompt("截圖中無法可靠讀取年月，請輸入年月（YYYY-MM），例如 2027-01：");
+   const m=answer&&answer.match(/^(20\d{2})[-/](0?[1-9]|1[0-2])$/);
+   if(!m)throw new Error("年月未確認，本次未匯入。請重新分析並輸入 YYYY-MM。");
+   detectedYear=Number(m[1]);detectedMonth=Number(m[2]);
+  }
+  const days=new Date(detectedYear,detectedMonth,0).getDate();
+  monthlyYear=detectedYear;monthlyMonth=detectedMonth;monthlyCodes=Array(days).fill("");
+  const missing=[],conflicts=[];
+  for(let d=1;d<=days;d++){
+   const item=found.get(d);
+   if(item&&item.code)monthlyCodes[d-1]=item.code;
+   else if(item&&item.conflict)conflicts.push(d+"日（"+item.conflict.join("／")+"）");
+   else missing.push(d);
+  }
+  renderMonthly();
+  const unresolved=[];for(let d=1;d<=days;d++){const r=resolveMonthlyShift(monthlyCodes[d-1]);if(!monthlyCodes[d-1]||r.unknown)unresolved.push(d);}
+  status.className=(missing.length||conflicts.length||unresolved.length)?"status warn":"status good";
+  status.textContent="已整理 "+detectedYear+"-"+String(detectedMonth).padStart(2,"0")+"：讀取 "+(days-missing.length-conflicts.length)+" / "+days+" 日；待確認 "+(missing.length+conflicts.length)+" 日。"+(missing.length?" 缺漏："+missing.join("、")+"。":"")+(conflicts.length?" 重複資料衝突："+conflicts.join("、")+"。":"");
+  const trace=$("trace2");if(trace)trace.textContent=traces.join("\n\n");
+ }catch(e){status.className="status warn";status.textContent="LIST IMPORT ERROR · "+(e&&e.message?e.message:String(e));}
+ finally{if(worker)await worker.terminate();button.disabled=false;}
+}
+$("readStructured").addEventListener("click",readStructuredScreenshots);
 $("readMonthly").addEventListener("click",readMonthlyImage);
 function showMainTab(which){
  const pages={daily:"dailyPage",monthly:"monthlyPage",overtime:"overtimePage"};

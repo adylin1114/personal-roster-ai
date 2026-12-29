@@ -127,7 +127,7 @@ body{padding-bottom:92px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.5</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.6</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -334,7 +334,9 @@ function resolveMonthlyShift(code){
  if(!raw||raw==="@"||raw==="OFF"||raw==="休")return {display:"休",raw,time:"",hours:0,ot:0,rest:true};
  if(raw==="特")return {display:"特",raw,time:"",hours:0,ot:0,rest:true,specialLeave:true};
  if(raw==="訓"||raw==="公"||raw==="投")return {display:raw,raw,time:"",hours:0,ot:0};
- const lookup=raw.startsWith("H")?"B"+raw.slice(1):raw;
+ // Calendar screenshots show bare codes (17A/22B/22D/15B), while the
+ // company lookup table stores these as B-prefixed keys (B17A/B22B...).
+ const lookup=raw.startsWith("H")?"B"+raw.slice(1):(SHIFT_LOOKUP[raw]?raw:"B"+raw);
  const times=SHIFT_LOOKUP[lookup];
  if(!times)return {display:raw,raw,time:"待確認",hours:0,ot:0,unknown:true};
  const [a,b]=times.map(t=>{const [h,m]=t.split(":").map(Number);return h*60+m;});
@@ -392,12 +394,24 @@ async function readMonthlyImage(){
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);
   const gray=(x,y)=>{const d=ctx.getImageData(Math.max(0,Math.min(W-1,Math.round(x))),Math.max(0,Math.min(H-1,Math.round(y))),1,1).data;return d[0]*.299+d[1]*.587+d[2]*.114;};
-  const crop=(x,y,w,h,scale=5,threshold=true)=>{
+  const crop=(x,y,w,h,scale=5,threshold=true,ignoreBlue=false)=>{
    x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.max(1,Math.min(W-x,Math.ceil(w)));h=Math.max(1,Math.min(H-y,Math.ceil(h)));
    const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
    const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,x,y,w,h,0,0,c.width,c.height);
-   if(threshold){const im=g.getImageData(0,0,c.width,c.height);for(let i=0;i<im.data.length;i+=4){const v=im.data[i]*.299+im.data[i+1]*.587+im.data[i+2]*.114;const q=v>165?255:0;im.data[i]=im.data[i+1]=im.data[i+2]=q;}g.putImageData(im,0,0);}
+   if(threshold||ignoreBlue){const im=g.getImageData(0,0,c.width,c.height);for(let i=0;i<im.data.length;i+=4){const r=im.data[i],gg=im.data[i+1],b=im.data[i+2];
+    // Ignore saturated blue pen marks (e.g. today's blue circle) without
+    // removing the pale blue/lavender calendar background.
+    const blueInk=ignoreBlue&&b>r*1.35&&b>gg*1.15&&(b-r)>45;
+    const q=blueInk?255:(threshold?(r*.299+gg*.587+b*.114>165?255:0):null);
+    if(q!==null)im.data[i]=im.data[i+1]=im.data[i+2]=q;
+   }g.putImageData(im,0,0);}
    return c;
+  };
+  const hasLeaveIcon=(x,y,w,h)=>{
+   const x0=Math.max(0,Math.floor(x)),y0=Math.max(0,Math.floor(y)),x1=Math.min(W,Math.ceil(x+w)),y1=Math.min(H,Math.ceil(y+h));
+   let red=0;const d=ctx.getImageData(x0,y0,x1-x0,y1-y0).data;
+   for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>125&&r>g*1.25&&r>b*1.15)red++;}
+   return red>=12;
   };
   const norm=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   const idMatch=t=>{const q=norm(t).replace(/[OQ]/g,"0").replace(/[IL]/g,"1");return q==="BZTD132"||q.includes("BZTD132");};
@@ -433,7 +447,8 @@ async function readMonthlyImage(){
       // Read only the central badge where the shift code / X / leave icon appears.
       // Exclude the date number above and the displayed work-time text below.
       const cx=left+(right-left)*.12,cy=top+(bottom-top)*.34,cw=(right-left)*.76,ch=(bottom-top)*.38;
-      const cell=crop(cx,cy,cw,ch,7,false);
+      const cell=crop(cx,cy,cw,ch,7,false,true);
+      const leaveIcon=hasLeaveIcon(cx,cy,cw,ch);
       await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@X"});
       const rr=await worker.recognize(cell);
       const raw=String(rr.data.text||"").toUpperCase().replace(/\s+/g,"");
@@ -442,10 +457,10 @@ async function readMonthlyImage(){
       let code="";
       // Accept only codes present in the embedded company shift table.
       // This prevents OCR fragments such as 7A / 77A / 1L from becoming shifts.
-      const valid=matches.find(t=>SHIFT_LOOKUP[t] || (t.startsWith("H")&&SHIFT_LOOKUP["B"+t.slice(1)]));
+      const valid=matches.find(t=>SHIFT_LOOKUP[t] || SHIFT_LOOKUP["B"+t] || (t.startsWith("H")&&SHIFT_LOOKUP["B"+t.slice(1)]));
       if(valid){code=valid;recognized++;}
-      else if(/X/.test(compact)||/JUL/.test(compact)){code="@";recognized++;}
-      else if(!compact){code="@";recognized++;}
+      else if(/X/.test(compact)||/JUL/.test(compact)||leaveIcon){code="@";recognized++;}
+      // Empty OCR is NOT proof of a rest day. Keep it for manual review.
       else {code="";review.push(day);}
       monthlyCodes[day-1]=code;
       status.textContent="READING CALENDAR CELL "+day+" / "+daysInMonth;

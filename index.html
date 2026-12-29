@@ -10,7 +10,7 @@
 <meta name="application-name" content="Personal Roster AI">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Personal Roster AI · Flight Operations V10.14</title>
+<title>Personal Roster AI · Flight Operations V10.15</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 :root{--bg:#171a18;--panel:#222622;--panel2:#2d322d;--line:#454b43;--ink:#f4f3eb;--muted:#a7aca2;--lime:#c8f169;--orange:#e66a43;--danger:#ff9b7e;--mono:"Courier Prime","Courier New",monospace}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
 button,input{font:inherit}.mono,.eyebrow,.section-kicker,.code,.time,.stamp,.status,.hero-meta,.flight-id{font-family:var(--mono)}
-.topbar{padding:22px 20px 18px;background:#202320;border-bottom:1px solid var(--line)}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--lime)}.brandline{display:flex;justify-content:space-between;align-items:center;gap:12px}.brandline h1{font-size:20px;letter-spacing:1px;margin:9px 0 4px}.subline{font-size:12px;color:var(--muted)}.status-chip{border:1px solid #64734c;border-radius:30px;padding:6px 10px;color:var(--lime);font:11px var(--mono);white-space:nowrap}
+.topbar{padding:22px 20px 18px;background:#202320;border-bottom:1px solid var(--line);width:100%;min-width:0;overflow:hidden}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--lime)}.brandline{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}.brandline>div:first-child{min-width:0;flex:1}.brandline h1{overflow-wrap:anywhere}.status-chip{flex:0 0 auto}.brandline h1{font-size:20px;letter-spacing:1px;margin:9px 0 4px}.subline{font-size:12px;color:var(--muted)}.status-chip{border:1px solid #64734c;border-radius:30px;padding:6px 10px;color:var(--lime);font:11px var(--mono);white-space:nowrap}
 main{max-width:760px;margin:auto;padding:16px 14px 40px}.hero{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:21px 19px 0;overflow:hidden;margin-bottom:13px}.hero-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:11px var(--mono);letter-spacing:1.3px}.live{color:var(--lime);font-weight:bold}.hero h2{font-size:clamp(29px,8vw,43px);line-height:1.08;letter-spacing:-1.2px;margin:21px 0 18px}.hero-date{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font:12px var(--mono)}.hero-code{font:700 22px var(--mono);color:var(--lime)}.hero-rule{border:0;border-top:1px solid var(--line);margin:17px 0}.hero-time{font:400 clamp(29px,8vw,42px) var(--mono);letter-spacing:-1.5px;margin:0 0 8px}.hero-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font:12px var(--mono);padding-bottom:18px}.ot{color:var(--lime);font-weight:bold}.hero-band{background:var(--lime);color:#20251d;margin:0 -19px;padding:11px 19px;font:700 11px var(--mono);letter-spacing:1px}
 .navgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}.navtile{display:block;text-decoration:none;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--ink);min-height:88px}.navtile:active{border-color:var(--lime)}.navtile .n{font:12px var(--mono);color:var(--lime)}.navtile strong{display:block;font:700 17px var(--mono);margin:9px 0 3px}.navtile small{font-size:11px;color:var(--muted)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:0 0 12px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.panel-head h3{font:700 14px var(--mono);letter-spacing:1px;margin:0}.num{color:var(--lime);font:700 13px var(--mono)}.hint{color:var(--muted);font-size:12px;line-height:1.65;margin:0 0 12px}.filebox{border:1px dashed #68705f;border-radius:12px;padding:12px;background:#1c201c}.filebox input{width:100%;color:var(--muted);font-size:12px}.action{width:100%;border:0;border-radius:11px;background:var(--lime);color:#20251d;padding:14px 15px;margin-top:10px;font:700 13px var(--mono);letter-spacing:.7px}.action:disabled{opacity:.45}.status{font-size:11px;line-height:1.6;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}.status.good{color:var(--lime)}.status.warn{color:#ffc08c}
@@ -30,7 +30,7 @@ main{max-width:760px;margin:auto;padding:16px 14px 40px}.hero{background:var(--p
 .hero{padding-top:17px}.hero h2{display:none}.hero-date{margin-top:4px!important}.hero-time{font-size:clamp(36px,10vw,50px);font-weight:700;margin:15px 0 10px}.hero-foot{display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:11px;padding-bottom:15px}.hero-foot #heroRole{grid-column:1/-1;color:var(--muted)}.hero-band{background:var(--lime);padding:9px 19px}.quicklinks{display:flex;gap:8px;overflow-x:auto;padding:2px 0 13px;scrollbar-width:none}.quicklinks a{flex:0 0 auto;text-decoration:none;border:1px solid var(--line);border-radius:30px;padding:7px 11px;color:var(--lime);font:11px var(--mono);letter-spacing:.5px}.quicklinks a:active{background:#39472b}.upload-panel{padding:14px 16px}.upload-panel .hint{margin-bottom:9px}.upload-panel .action{padding:11px;margin-top:8px}.upload-panel .panel-head{margin-bottom:8px}#personal{margin-top:0}#personal .primary-time{font-size:clamp(27px,8vw,36px)}#personal .hint{margin-top:8px!important}.panel:not(.upload-panel){padding:15px}.panel-head{margin-bottom:10px}.navgrid,.navtile{display:none}
 @media(min-width:620px){main{padding-left:22px;padding-right:22px}.panel{padding:20px}.navtile{min-height:98px}}
 
-.bottom-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#202320;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0005}
+.bottom-tabs{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#202320;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0005}
 .bottom-tabs .tab{appearance:none;background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;font:700 9px var(--mono);letter-spacing:.4px;min-height:48px;white-space:nowrap}
 .bottom-tabs .tab.active{color:var(--lime)}
 .tab-icon{font-size:22px;line-height:1}
@@ -131,23 +131,12 @@ body{padding-bottom:92px}
 @media(max-width:360px){#overtimePage .ot-readout{grid-template-columns:minmax(0,1fr) 72px}#overtimePage .ot-hud{height:78px;padding-left:9px}}
 
 
-/* V10.14 TEAM ROSTER */
-#teamRosterPage .team-search{width:100%;height:44px;border:1px solid var(--line);border-radius:9px;background:#111713;color:var(--ink);padding:0 12px;margin:8px 0}
-#teamRosterPage .team-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#teamRosterPage .team-person{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#1b211c;min-width:0;font-size:12px}
-#teamRosterPage .team-person input{accent-color:var(--lime);width:17px;height:17px;flex-shrink:0}
-#teamRosterPage .team-person span{min-width:0;overflow-wrap:anywhere}
-#teamRosterPage .team-person small{display:block;color:var(--muted);font:10px var(--mono);margin-top:2px}
-#teamRosterPage .team-day-grid{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px;align-items:end}
-#teamRosterPage select,#teamRosterPage input[type=text],#teamRosterPage input[type=date]{width:100%;height:46px;border:1px solid #526047;border-radius:8px;background:#111713;color:var(--ink);padding:0 10px}
-#teamRosterPage .team-record{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:12px}
-#teamRosterPage .team-record strong{color:var(--lime);font-family:var(--mono)}
-@media(max-width:360px){#teamRosterPage .team-list{grid-template-columns:1fr}}
 
+@media(max-width:520px){.topbar{padding:17px 16px 15px}.brandline{flex-wrap:wrap;align-items:flex-start;gap:9px}.brandline>div:first-child{width:100%;flex:1 1 100%}.status-chip{margin-top:2px;font-size:10px;padding:5px 9px}.eyebrow{font-size:10px;letter-spacing:1.4px}.brandline h1{font-size:20px;line-height:1.2}.subline{font-size:12px}}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.14</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.15</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -182,36 +171,6 @@ body{padding-bottom:92px}
  <div class="panel-head"><h3>MONTHLY FLIGHT SUMMARY</h3><span class="num">08</span></div>
  <div id="monthlySummary" class="empty">尚未載入月班表。</div>
 </section>
-</div>
-<div id="teamRosterPage" hidden>
- <section class="panel">
-  <div class="panel-head"><h3>TEAM ROSTER / 人員追蹤</h3><span class="num">10</span></div>
-  <p class="hint">固定追蹤名單。每月上傳新班表後，舊月份資料會由新月份取代；本版本保留既有手動登錄功能；7 張密集班表截圖的自動辨識與追蹤人員篩選尚未完成。</p>
-  <div class="filebox"><label for="teamMonth">ROSTER MONTH / 班表月份</label><input id="teamMonth" type="month"></div>
-  <div class="filebox"><label for="teamImages">UPLOAD ROSTER IMAGES / 選擇同一份 Excel 的多張截圖</label><input id="teamImages" type="file" accept="image/*" multiple></div>
-  <div class="status" id="teamImportStatus">選擇月份及截圖。注意：目前圖片不會自動讀取格子內容。</div>
- </section>
- <section class="panel">
-  <div class="panel-head"><h3>TRACKING CREW / 追蹤名單</h3><span class="num" id="teamSelectedCount">57</span></div>
-  <p class="hint">勾選每個月想追蹤的人員。名單會保存在這台 iPhone 的 Safari。</p>
-  <input class="team-search" id="teamSearch" type="search" placeholder="搜尋姓名或工號">
-  <div class="team-list" id="teamPeopleList"></div>
- </section>
- <section class="panel">
-  <div class="panel-head"><h3>DAILY LOOKUP / 每日班別</h3><span class="num">01</span></div>
-  <div class="filebox"><label for="teamDate">DATE / 日期</label><input id="teamDate" type="date"></div>
-  <div class="team-day-grid">
-   <div><label class="hint" for="teamPerson">EMPLOYEE / 員工</label><select id="teamPerson"></select></div>
-   <div><label class="hint" for="teamShift">SHIFT / 班別</label><input id="teamShift" type="text" placeholder="例如 H17A"></div>
-  </div>
-  <button class="action" id="teamSave" type="button">＋ SAVE DAILY SHIFT</button>
-  <div class="status" id="teamStatus">選擇日期、員工並輸入班別代碼。</div>
- </section>
- <section class="panel">
-  <div class="panel-head"><h3>DAILY CREW / 當日追蹤結果</h3><span class="num" id="teamDayCount">00</span></div>
-  <div id="teamDayResults" class="empty">選擇日期後顯示已登錄的人員班別。</div>
- </section>
- <div class="footer">TEAM ROSTER · PRIVATE DAILY TRACKER_</div>
 </div>
 <div id="overtimePage" hidden>
  <section class="ot-console">
@@ -254,7 +213,6 @@ body{padding-bottom:92px}
  <button class="tab active" id="tabDaily" type="button"><span class="tab-icon">✈</span><span>DUTY</span></button>
  <button class="tab" id="tabMonthly" type="button"><span class="tab-icon">▦</span><span>ROSTER</span></button>
  <button class="tab" id="tabOvertime" type="button"><span class="tab-icon">◷</span><span>OT</span></button>
- <button class="tab" id="tabTeam" type="button"><span class="tab-icon">♙</span><span>TEAM</span></button>
 </nav>
 
 <script>
@@ -758,8 +716,8 @@ async function readStructuredScreenshots(){
 $("readStructured").addEventListener("click",readStructuredScreenshots);
 $("readMonthly").addEventListener("click",readMonthlyImage);
 function showMainTab(which){
- const pages={daily:"dailyPage",monthly:"monthlyPage",overtime:"overtimePage",team:"teamRosterPage"};
- const tabs={daily:"tabDaily",monthly:"tabMonthly",overtime:"tabOvertime",team:"tabTeam"};
+ const pages={daily:"dailyPage",monthly:"monthlyPage",overtime:"overtimePage"};
+ const tabs={daily:"tabDaily",monthly:"tabMonthly",overtime:"tabOvertime"};
  Object.entries(pages).forEach(([key,id])=>$(id).hidden=key!==which);
  Object.entries(tabs).forEach(([key,id])=>$(id).classList.toggle("active",key===which));
  window.scrollTo(0,0);
@@ -767,26 +725,8 @@ function showMainTab(which){
 $("tabDaily").addEventListener("click",()=>showMainTab("daily"));
 $("tabMonthly").addEventListener("click",()=>showMainTab("monthly"));
 $("tabOvertime").addEventListener("click",()=>showMainTab("overtime"));
-$("tabTeam").addEventListener("click",()=>showMainTab("team"));
 (async()=>{try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;await ensureShiftLookup();renderMonthly();}}catch(e){const status=$("structuredStatus");if(status){status.className="status warn";status.textContent="班別對照資料載入失敗："+(e&&e.message?e.message:String(e));}}})();
 
-
-// V10.14 TEAM ROSTER: saved tracking list and manually confirmed daily shift entries.
-const TEAM_PEOPLE=[["BZTD132", "許方綾"], ["BZTD014", "孔祥蘋"], ["BZTD036", "童郁婷"], ["BZTD040", "何振瑋"], ["BZTD068", "呂松霖"], ["BZTD128", "許育郁"], ["BZTD053", "黃建誠"], ["BZTD154", "李家豪"], ["BZTD037", "陳柏諺"], ["BZTD086", "蔡晏寧"], ["BZTD069", "吳家妤"], ["BZTD121", "余容安"], ["BZTD039", "蔡婉淳"], ["BZTD052", "魏君諺"], ["BZTD045", "黃彥誠"], ["BZTD051", "陳思佩"], ["BZTD106", "盧韻雯"], ["BZTD100", "張勝堡"], ["BZTD081", "靳雅雲"], ["BZTD061", "楊晏宇"], ["BZTD085", "劉芷麟"], ["BZTD130", "許茹雯"], ["BZTD149", "陳周彥汶"], ["BZTD054", "胡展慈"], ["BZTD087", "黎唯瑞"], ["BZTD135", "翁茂策"], ["BZTD156", "張君卉"], ["BZTD158", "周晏慈"], ["BZTD159", "劉雨柔"], ["BZTD101", "厲哲"], ["BZTD047", "吳律"], ["BZTD074", "楊芝婷"], ["BZTD170", "彭嘉媛"], ["BZTD073", "黃雨馨"], ["BZTD181", "楊帛緯"], ["BZTD196", "郭子楨"], ["BZTD178", "余坤憶"], ["BZTD184", "黎芷綾"], ["BZTD186", "陳一方"], ["BZTD189", "羅婭"], ["BZTD194", "陳靖璇"], ["BZTD187", "蕭弘昱"], ["BZTD192", "吳皇樺"], ["BZTD060", "李敏"], ["BZTD206", "劉祐瑄"], ["BZTD208", "史允揚"], ["BZTD210", "吳沛儀"], ["DDTD016", "翁堂詠"], ["BZTD153", "范姜勻"], ["BZTD142", "羅思媛"], ["BZTD058", "陳盛瀚"], ["BZTD071", "陳宥君"], ["BZTD057", "簡曼琦"], ["BZTD209", "陳映璇"], ["BZTD177", "羅名辰"], ["BZTD202", "李怡妏"], ["BZTD114", "葉昱彣"]];
-const TEAM_SELECTED_KEY="personalRosterAI_teamSelected_v1";
-const TEAM_RECORDS_KEY="personalRosterAI_teamRecords_v1";
-let teamSelected=(()=>{try{const x=JSON.parse(localStorage.getItem(TEAM_SELECTED_KEY)||"null");return Array.isArray(x)?x:TEAM_PEOPLE.map(p=>p[0]);}catch(e){return TEAM_PEOPLE.map(p=>p[0]);}})();
-let teamRecords=(()=>{try{const x=JSON.parse(localStorage.getItem(TEAM_RECORDS_KEY)||"[]");return Array.isArray(x)?x:[];}catch(e){return [];}})();
-function saveTeamSelected(){localStorage.setItem(TEAM_SELECTED_KEY,JSON.stringify(teamSelected));$("teamSelectedCount").textContent=teamSelected.length;}
-function renderTeamPeople(){const q=($("teamSearch").value||"").trim().toLowerCase();$("teamPeopleList").innerHTML=TEAM_PEOPLE.filter(p=>(p[0]+p[1]).toLowerCase().includes(q)).map(p=>`<label class="team-person"><input type="checkbox" data-team-id="${p[0]}" ${teamSelected.includes(p[0])?"checked":""}><span>${p[1]}<small>${p[0]}</small></span></label>`).join("");$("teamPeopleList").querySelectorAll("input").forEach(el=>el.addEventListener("change",()=>{teamSelected=el.checked?[...teamSelected,el.dataset.teamId]:teamSelected.filter(x=>x!==el.dataset.teamId);saveTeamSelected();renderTeamPersonOptions();}));saveTeamSelected();}
-function renderTeamPersonOptions(){const sel=$("teamPerson"),old=sel.value;sel.innerHTML=TEAM_PEOPLE.filter(p=>teamSelected.includes(p[0])).map(p=>`<option value="${p[0]}">${p[1]} · ${p[0]}</option>`).join("");if(teamSelected.includes(old))sel.value=old;}
-function renderTeamDay(){const date=$("teamDate").value;const rows=teamRecords.filter(r=>r.date===date&&teamSelected.includes(r.id)).sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant"));$("teamDayCount").textContent=String(rows.length).padStart(2,"0");$("teamDayResults").innerHTML=rows.length?rows.map(r=>`<div class="team-record"><span>${r.name} <small class="mono">${r.id}</small></span><strong>${r.shift}</strong></div>`).join(""):'<div class="empty">這一天尚未登錄追蹤人員班別。</div>';}
-$("teamSearch").addEventListener("input",renderTeamPeople);
-$("teamDate").value=localISODate();
-$("teamDate").addEventListener("change",renderTeamDay);
-$("teamSave").addEventListener("click",()=>{const date=$("teamDate").value,id=$("teamPerson").value,shift=$("teamShift").value.trim().toUpperCase(),p=TEAM_PEOPLE.find(x=>x[0]===id);if(!date||!p||!shift){$("teamStatus").textContent="請填寫日期、員工及班別代碼。";return;}teamRecords=teamRecords.filter(r=>!(r.date===date&&r.id===id));teamRecords.push({date,id,name:p[1],shift});localStorage.setItem(TEAM_RECORDS_KEY,JSON.stringify(teamRecords));$("teamShift").value="";$("teamStatus").textContent="已儲存："+p[1]+" · "+shift;renderTeamDay();});
-$("teamImages").addEventListener("change",()=>{const files=[...$("teamImages").files];if(files.length){if(!confirm("這次選擇代表要匯入新月份班表。舊的 TEAM ROSTER 每日登錄資料將清除，是否繼續？")){ $("teamImages").value="";return;}teamRecords=[];localStorage.setItem(TEAM_RECORDS_KEY,"[]");renderTeamDay();$("teamImportStatus").textContent=`已選擇 ${files.length} 張截圖。此版本不會自動辨識 Excel 格子，請以圖片核對後逐日登錄。舊月份紀錄已清除。`;}else{$("teamImportStatus").textContent="尚未選擇截圖。";}});
-renderTeamPeople();renderTeamPersonOptions();renderTeamDay();
 
 // V10.1 FLIGHT DECK OVERTIME UI: manual entries only; stored separately from roster-derived overtime.
 const OT_STORAGE_KEY="personalRosterAI_actualOvertime_v10";

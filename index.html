@@ -10,7 +10,7 @@
 <meta name="application-name" content="Personal Roster AI">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Personal Roster AI · Flight Operations V10.11</title>
+<title>Personal Roster AI · Flight Operations V10.12</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,23 +131,26 @@ body{padding-bottom:92px}
 @media(max-width:360px){#overtimePage .ot-readout{grid-template-columns:minmax(0,1fr) 72px}#overtimePage .ot-hud{height:78px;padding-left:9px}}
 
 
-/* V10.12: next-day roster preview and centered iOS date field */
-.next-duty{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#171e18}
-.next-duty-label{display:flex;align-items:center;gap:7px;color:var(--lime);font:700 10px var(--mono);letter-spacing:1.5px}
-.next-duty-main{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:6px}
-.next-duty-main strong{color:var(--lime);font:700 20px var(--mono)}
-.next-duty-main span{color:var(--text);font:14px var(--mono);letter-spacing:.4px}
-.next-duty-date{margin-top:3px;color:var(--muted);font:10px var(--mono);letter-spacing:1px}
-#overtimePage input[type=date]{height:56px;line-height:56px;padding-top:0;padding-bottom:0;vertical-align:middle}
-#overtimePage input[type=date]::-webkit-date-and-time-value{line-height:normal;display:inline-flex;align-items:center;justify-content:center;height:100%;padding:0;margin:0 auto;text-align:center}
-#overtimePage input[type=date]::-webkit-datetime-edit{display:inline-flex;align-items:center;justify-content:center;height:100%;padding:0;line-height:normal}
+/* V10.12 TEAM ROSTER */
+#teamRosterPage .team-search{width:100%;height:44px;border:1px solid var(--line);border-radius:9px;background:#111713;color:var(--ink);padding:0 12px;margin:8px 0}
+#teamRosterPage .team-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#teamRosterPage .team-person{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#1b211c;min-width:0;font-size:12px}
+#teamRosterPage .team-person input{accent-color:var(--lime);width:17px;height:17px;flex-shrink:0}
+#teamRosterPage .team-person span{min-width:0;overflow-wrap:anywhere}
+#teamRosterPage .team-person small{display:block;color:var(--muted);font:10px var(--mono);margin-top:2px}
+#teamRosterPage .team-day-grid{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px;align-items:end}
+#teamRosterPage select,#teamRosterPage input[type=text],#teamRosterPage input[type=date]{width:100%;height:46px;border:1px solid #526047;border-radius:8px;background:#111713;color:var(--ink);padding:0 10px}
+#teamRosterPage .team-record{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:12px}
+#teamRosterPage .team-record strong{color:var(--lime);font-family:var(--mono)}
+@media(max-width:360px){#teamRosterPage .team-list{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.12</div></div></div>
 <main>
 <div id="dailyPage">
-<section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div id="nextDuty" class="next-duty"><div class="next-duty-label"><span aria-hidden="true">◷</span> NEXT DUTY</div><div class="next-duty-main"><strong id="nextDutyCode">—</strong><span id="nextDutyTime">等待月班表</span></div><div class="next-duty-date" id="nextDutyDate"></div></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
+<section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
 <section class="panel" id="personal"><div class="panel-head"><h3>MY SHIFT / TODAY</h3><span class="num">01</span></div><div class="empty">尚無派遣資料。首次匯入 PDF 後，資料會保存在這台 iPhone；下次開啟自動載入。</div></section>
 <nav class="quicklinks"><a href="#crew">CREW</a><a href="#flights">FLIGHT</a><a href="#duties">MY DUTY</a><a href="#supervision">CONTROL</a></nav>
 <section class="panel upload-panel"><div class="panel-head"><h3>UPDATE ROSTER / PDF</h3><span class="num">IMPORT</span></div><p class="hint">首次使用或要更新日期時，選擇 LINE 儲存到 iPhone「檔案」的 PDF。分析結果會保存在這台 iPhone 的 Safari，直到下一次匯入。</p><div class="filebox"><input id="pdfFile" type="file" accept="application/pdf"></div><button class="action" id="analyse" disabled>READ PDF / UPDATE LOG</button><div class="status" id="status">AWAITING PDF_</div></section>
@@ -179,6 +182,36 @@ body{padding-bottom:92px}
  <div class="panel-head"><h3>MONTHLY FLIGHT SUMMARY</h3><span class="num">08</span></div>
  <div id="monthlySummary" class="empty">尚未載入月班表。</div>
 </section>
+</div>
+<div id="teamRosterPage" hidden>
+ <section class="panel">
+  <div class="panel-head"><h3>TEAM ROSTER / 人員追蹤</h3><span class="num">10</span></div>
+  <p class="hint">固定追蹤名單。每月上傳新班表後，舊月份資料會由新月份取代；目前版本先提供每日班別手動登錄與查閱，尚未啟用密集 Excel 截圖自動辨識。</p>
+  <div class="filebox"><label for="teamMonth">ROSTER MONTH / 班表月份</label><input id="teamMonth" type="month"></div>
+  <div class="filebox"><label for="teamImages">UPLOAD ROSTER IMAGES / 選擇同一份 Excel 的多張截圖</label><input id="teamImages" type="file" accept="image/*" multiple></div>
+  <div class="status" id="teamImportStatus">選擇月份及截圖。圖片目前作為本次班表參考，不會自動讀取格子內容。</div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h3>TRACKING CREW / 追蹤名單</h3><span class="num" id="teamSelectedCount">57</span></div>
+  <p class="hint">勾選每個月想追蹤的人員。名單會保存在這台 iPhone 的 Safari。</p>
+  <input class="team-search" id="teamSearch" type="search" placeholder="搜尋姓名或工號">
+  <div class="team-list" id="teamPeopleList"></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h3>DAILY LOOKUP / 每日班別</h3><span class="num">01</span></div>
+  <div class="filebox"><label for="teamDate">DATE / 日期</label><input id="teamDate" type="date"></div>
+  <div class="team-day-grid">
+   <div><label class="hint" for="teamPerson">EMPLOYEE / 員工</label><select id="teamPerson"></select></div>
+   <div><label class="hint" for="teamShift">SHIFT / 班別</label><input id="teamShift" type="text" placeholder="例如 H17A"></div>
+  </div>
+  <button class="action" id="teamSave" type="button">＋ SAVE DAILY SHIFT</button>
+  <div class="status" id="teamStatus">選擇日期、員工並輸入班別代碼。</div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h3>DAILY CREW / 當日追蹤結果</h3><span class="num" id="teamDayCount">00</span></div>
+  <div id="teamDayResults" class="empty">選擇日期後顯示已登錄的人員班別。</div>
+ </section>
+ <div class="footer">TEAM ROSTER · PRIVATE DAILY TRACKER_</div>
 </div>
 <div id="overtimePage" hidden>
  <section class="ot-console">
@@ -221,6 +254,7 @@ body{padding-bottom:92px}
  <button class="tab active" id="tabDaily" type="button"><span class="tab-icon">✈</span><span>DAILY DUTY</span></button>
  <button class="tab" id="tabMonthly" type="button"><span class="tab-icon">▦</span><span>MONTHLY ROSTER</span></button>
  <button class="tab" id="tabOvertime" type="button"><span class="tab-icon">◷</span><span>OVERTIME</span></button>
+ <button class="tab" id="tabTeam" type="button"><span class="tab-icon">♙</span><span>TEAM ROSTER</span></button>
 </nav>
 
 <script>
@@ -302,28 +336,10 @@ function renderSupervisors(staff){const roles=[['SUPV','SUPV'],['OIC','OIC'],['L
 function getDateMeta(rows){const all=rows.flatMap(r=>r.items).map(i=>i.text).join(' ');const m=all.match(/(\d{1,2})月\s*(\d{1,2})/);const wd=all.match(/星期[一二三四五六日天]/);if(m)return `${m[1]} / ${m[2]}　${wd?wd[0]:''}`;return 'ROSTER DATE / IMPORTED';}
 async function extractPage(page){const viewport=page.getViewport({scale:1});const content=await page.getTextContent();const items=[];for(const it of content.items){if(!it.str||!it.str.trim())continue;const pt=viewport.convertToViewportPoint(it.transform[4],it.transform[5]);items.push({x:pt[0],y:pt[1]-(it.height||0),text:it.str});}return groupRows(items);}
 function traceText(rows){return rows.map(r=>`y=${r.y.toFixed(1)} | `+r.items.sort((a,b)=>a.x-b.x).map(i=>`${i.x.toFixed(0)}:${i.text}`).join(' · ')).join('\n');}
-function renderNextDuty(){
- const box=$("nextDuty");if(!box)return;
- const dateText=$("recordDate")?.textContent||"";
- const m=dateText.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
- if(!m||!monthlyCodes.length){$("nextDutyCode").textContent="—";$("nextDutyTime").textContent="等待月班表";$("nextDutyDate").textContent="";return;}
- const month=Number(m[1]),day=Number(m[2]);
- let year=monthlyYear;
- if(month!==monthlyMonth){const now=new Date();year=now.getFullYear();if(month>11&&monthlyMonth===1)year--;}
- const base=new Date(year,month-1,day);if(Number.isNaN(base.getTime()))return;
- base.setDate(base.getDate()+1);
- const nextMonth=base.getMonth()+1,nextDay=base.getDate();
- const weekday=["SUN","MON","TUE","WED","THU","FRI","SAT"][base.getDay()];
- $("nextDutyDate").textContent=String(nextMonth).padStart(2,"0")+"/"+String(nextDay).padStart(2,"0")+" · "+weekday;
- if(nextMonth!==monthlyMonth||!monthlyCodes[nextDay-1]){$("nextDutyCode").textContent="待確認";$("nextDutyTime").textContent="尚無隔日班別資料";return;}
- const raw=canonicalMonthlyCode(monthlyCodes[nextDay-1]);const r=resolveMonthlyShift(raw);
- $("nextDutyCode").textContent=r.display;
- $("nextDutyTime").textContent=r.time||((raw==="特")?"SPECIAL LEAVE · 0 H":(r.rest?"REST DAY":"待確認"));
-}
 function renderRoster(page1,page2,pageCount=2,fileName="",restored=false){
  const staff=parseStaff(page1),self=renderPersonal(staff,page1),flights=parseFlights(page2);
  renderCrew(staff,self);renderFlights(flights);renderDuties(page2,self);renderSupervisors(staff);
- $('recordDate').textContent=getDateMeta(page1);renderNextDuty();$('trace1').textContent=traceText(page1);$('trace2').textContent=traceText(page2);
+ $('recordDate').textContent=getDateMeta(page1);$('trace1').textContent=traceText(page1);$('trace2').textContent=traceText(page2);
  const warnings=[];if(!self)warnings.push('本人班表未辨識（請核對第一頁員工區塊）');if(!flights.length)warnings.push('航班表未辨識');if(flights.length&&!flights.some(f=>Object.values(f.cells).some(isTarget)))warnings.push('未在航班欄位找到方綾');
  $('quality').innerHTML=`<div class="pills"><span class="pill green">${staff.length} STAFF ROWS</span><span class="pill">${flights.length} FLIGHT ROWS</span><span class="pill">${pageCount} PAGES</span></div><div class="${warnings.length?'warning':'empty'}">${warnings.length?warnings.map(esc).join('；'):'主要欄位已解析。仍請以原始派遣表核對人名及工作指派。'}</div>`;
  $('status').className='status good';$('status').textContent=(restored?'RESTORED FROM THIS IPHONE / ':'ROSTER LOADED / ')+`${pageCount} PAGE(S) / ${staff.length} STAFF ROWS / ${flights.length} FLIGHTS${fileName?' / '+fileName:''}_`;
@@ -424,7 +440,7 @@ function renderMonthlySummary(){
  let totalHours=0,totalOT=0,unknown=[];
  monthlyCodes.forEach((c,i)=>{const r=resolveMonthlyShift(c);totalHours+=r.hours;totalOT+=r.ot;if(r.unknown)unknown.push((i+1)+"日 "+c);});
  $("monthlySummary").innerHTML=`<div class="month-stat-grid"><div class="month-stat"><small>TOTAL WORK HOURS</small><strong>${totalHours.toFixed(1)} H</strong></div><div class="month-stat"><small>TOTAL OVERTIME</small><strong>${totalOT.toFixed(1)} H</strong></div></div><div class="hint" style="margin-top:12px">依每日班別表計算；跨午夜已納入，休假日為 0 小時。加班為每日超過 8 小時的部分。${unknown.length?'<br><span class="warning">待確認代碼：'+esc(unknown.join('、'))+'</span>':'<br>所有班別代碼均已找到對照。'}</div>`;
- try{localStorage.setItem('personalRosterAI_monthly',JSON.stringify({year:monthlyYear,month:monthlyMonth,codes:monthlyCodes}));}catch(e){}renderNextDuty();
+ try{localStorage.setItem('personalRosterAI_monthly',JSON.stringify({year:monthlyYear,month:monthlyMonth,codes:monthlyCodes}));}catch(e){}
 }
 async function readMonthlyImage(){
  const file=$("monthlyImage").files[0];
@@ -742,8 +758,8 @@ async function readStructuredScreenshots(){
 $("readStructured").addEventListener("click",readStructuredScreenshots);
 $("readMonthly").addEventListener("click",readMonthlyImage);
 function showMainTab(which){
- const pages={daily:"dailyPage",monthly:"monthlyPage",overtime:"overtimePage"};
- const tabs={daily:"tabDaily",monthly:"tabMonthly",overtime:"tabOvertime"};
+ const pages={daily:"dailyPage",monthly:"monthlyPage",overtime:"overtimePage",team:"teamRosterPage"};
+ const tabs={daily:"tabDaily",monthly:"tabMonthly",overtime:"tabOvertime",team:"tabTeam"};
  Object.entries(pages).forEach(([key,id])=>$(id).hidden=key!==which);
  Object.entries(tabs).forEach(([key,id])=>$(id).classList.toggle("active",key===which));
  window.scrollTo(0,0);
@@ -751,7 +767,26 @@ function showMainTab(which){
 $("tabDaily").addEventListener("click",()=>showMainTab("daily"));
 $("tabMonthly").addEventListener("click",()=>showMainTab("monthly"));
 $("tabOvertime").addEventListener("click",()=>showMainTab("overtime"));
+$("tabTeam").addEventListener("click",()=>showMainTab("team"));
 (async()=>{try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;await ensureShiftLookup();renderMonthly();}}catch(e){const status=$("structuredStatus");if(status){status.className="status warn";status.textContent="班別對照資料載入失敗："+(e&&e.message?e.message:String(e));}}})();
+
+
+// V10.12 TEAM ROSTER: saved tracking list and manually confirmed daily shift entries.
+const TEAM_PEOPLE=[["BZTD132", "許方綾"], ["BZTD014", "孔祥蘋"], ["BZTD036", "童郁婷"], ["BZTD040", "何振瑋"], ["BZTD068", "呂松霖"], ["BZTD128", "許育郁"], ["BZTD053", "黃建誠"], ["BZTD154", "李家豪"], ["BZTD037", "陳柏諺"], ["BZTD086", "蔡晏寧"], ["BZTD069", "吳家妤"], ["BZTD121", "余容安"], ["BZTD039", "蔡婉淳"], ["BZTD052", "魏君諺"], ["BZTD045", "黃彥誠"], ["BZTD051", "陳思佩"], ["BZTD106", "盧韻雯"], ["BZTD100", "張勝堡"], ["BZTD081", "靳雅雲"], ["BZTD061", "楊晏宇"], ["BZTD085", "劉芷麟"], ["BZTD130", "許茹雯"], ["BZTD149", "陳周彥汶"], ["BZTD054", "胡展慈"], ["BZTD087", "黎唯瑞"], ["BZTD135", "翁茂策"], ["BZTD156", "張君卉"], ["BZTD158", "周晏慈"], ["BZTD159", "劉雨柔"], ["BZTD101", "厲哲"], ["BZTD047", "吳律"], ["BZTD074", "楊芝婷"], ["BZTD170", "彭嘉媛"], ["BZTD073", "黃雨馨"], ["BZTD181", "楊帛緯"], ["BZTD196", "郭子楨"], ["BZTD178", "余坤憶"], ["BZTD184", "黎芷綾"], ["BZTD186", "陳一方"], ["BZTD189", "羅婭"], ["BZTD194", "陳靖璇"], ["BZTD187", "蕭弘昱"], ["BZTD192", "吳皇樺"], ["BZTD060", "李敏"], ["BZTD206", "劉祐瑄"], ["BZTD208", "史允揚"], ["BZTD210", "吳沛儀"], ["DDTD016", "翁堂詠"], ["BZTD153", "范姜勻"], ["BZTD142", "羅思媛"], ["BZTD058", "陳盛瀚"], ["BZTD071", "陳宥君"], ["BZTD057", "簡曼琦"], ["BZTD209", "陳映璇"], ["BZTD177", "羅名辰"], ["BZTD202", "李怡妏"], ["BZTD114", "葉昱彣"]];
+const TEAM_SELECTED_KEY="personalRosterAI_teamSelected_v1";
+const TEAM_RECORDS_KEY="personalRosterAI_teamRecords_v1";
+let teamSelected=(()=>{try{const x=JSON.parse(localStorage.getItem(TEAM_SELECTED_KEY)||"null");return Array.isArray(x)?x:TEAM_PEOPLE.map(p=>p[0]);}catch(e){return TEAM_PEOPLE.map(p=>p[0]);}})();
+let teamRecords=(()=>{try{const x=JSON.parse(localStorage.getItem(TEAM_RECORDS_KEY)||"[]");return Array.isArray(x)?x:[];}catch(e){return [];}})();
+function saveTeamSelected(){localStorage.setItem(TEAM_SELECTED_KEY,JSON.stringify(teamSelected));$("teamSelectedCount").textContent=teamSelected.length;}
+function renderTeamPeople(){const q=($("teamSearch").value||"").trim().toLowerCase();$("teamPeopleList").innerHTML=TEAM_PEOPLE.filter(p=>(p[0]+p[1]).toLowerCase().includes(q)).map(p=>`<label class="team-person"><input type="checkbox" data-team-id="${p[0]}" ${teamSelected.includes(p[0])?"checked":""}><span>${p[1]}<small>${p[0]}</small></span></label>`).join("");$("teamPeopleList").querySelectorAll("input").forEach(el=>el.addEventListener("change",()=>{teamSelected=el.checked?[...teamSelected,el.dataset.teamId]:teamSelected.filter(x=>x!==el.dataset.teamId);saveTeamSelected();renderTeamPersonOptions();}));saveTeamSelected();}
+function renderTeamPersonOptions(){const sel=$("teamPerson"),old=sel.value;sel.innerHTML=TEAM_PEOPLE.filter(p=>teamSelected.includes(p[0])).map(p=>`<option value="${p[0]}">${p[1]} · ${p[0]}</option>`).join("");if(teamSelected.includes(old))sel.value=old;}
+function renderTeamDay(){const date=$("teamDate").value;const rows=teamRecords.filter(r=>r.date===date&&teamSelected.includes(r.id)).sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant"));$("teamDayCount").textContent=String(rows.length).padStart(2,"0");$("teamDayResults").innerHTML=rows.length?rows.map(r=>`<div class="team-record"><span>${r.name} <small class="mono">${r.id}</small></span><strong>${r.shift}</strong></div>`).join(""):'<div class="empty">這一天尚未登錄追蹤人員班別。</div>';}
+$("teamSearch").addEventListener("input",renderTeamPeople);
+$("teamDate").value=localISODate();
+$("teamDate").addEventListener("change",renderTeamDay);
+$("teamSave").addEventListener("click",()=>{const date=$("teamDate").value,id=$("teamPerson").value,shift=$("teamShift").value.trim().toUpperCase(),p=TEAM_PEOPLE.find(x=>x[0]===id);if(!date||!p||!shift){$("teamStatus").textContent="請填寫日期、員工及班別代碼。";return;}teamRecords=teamRecords.filter(r=>!(r.date===date&&r.id===id));teamRecords.push({date,id,name:p[1],shift});localStorage.setItem(TEAM_RECORDS_KEY,JSON.stringify(teamRecords));$("teamShift").value="";$("teamStatus").textContent="已儲存："+p[1]+" · "+shift;renderTeamDay();});
+$("teamImages").addEventListener("change",()=>{const files=[...$("teamImages").files];if(files.length){if(!confirm("這次選擇代表要匯入新月份班表。舊的 TEAM ROSTER 每日登錄資料將清除，是否繼續？")){ $("teamImages").value="";return;}teamRecords=[];localStorage.setItem(TEAM_RECORDS_KEY,"[]");renderTeamDay();$("teamImportStatus").textContent=`已選擇 ${files.length} 張截圖。此版本不會自動辨識 Excel 格子，請以圖片核對後逐日登錄。舊月份紀錄已清除。`;}else{$("teamImportStatus").textContent="尚未選擇截圖。";}});
+renderTeamPeople();renderTeamPersonOptions();renderTeamDay();
 
 // V10.1 FLIGHT DECK OVERTIME UI: manual entries only; stored separately from roster-derived overtime.
 const OT_STORAGE_KEY="personalRosterAI_actualOvertime_v10";

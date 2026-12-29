@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202320">
-<title>Personal Roster AI · Flight Operations V10.7</title>
+<title>Personal Roster AI · Flight Operations V10.8</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,7 +127,7 @@ body{padding-bottom:92px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.7</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.8</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -595,7 +595,7 @@ async function readStructuredScreenshots(){
   await ensureShiftLookup();
   worker=await Tesseract.createWorker("eng+chi_sim");
   await worker.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});
-  const found=new Map();let detectedYear=null,detectedMonth=null;const traces=[];
+  const found=new Map();let detectedYear=null,detectedMonth=null;const detectedDateMonths=new Set();const traces=[];
   for(let fi=0;fi<files.length;fi++){
    status.textContent="READING IMAGE "+(fi+1)+" / "+files.length;
    const url=URL.createObjectURL(files[fi]);
@@ -608,11 +608,11 @@ async function readStructuredScreenshots(){
     for(const line of lines){
      let dm=line.match(/(?:^|\D)(\d{1,2})\s*\/\s*(\d{1,2})(?:\D|$)/);
      let day,tail;
-     if(dm){day=Number(dm[2]);tail=line.slice((dm.index||0)+dm[0].length).toUpperCase();}
+     if(dm){detectedDateMonths.add(Number(dm[1]));day=Number(dm[2]);tail=line.slice((dm.index||0)+dm[0].length).toUpperCase();}
      else{
       // Recover common Tesseract slash loss, e.g. "114 四 R22B" = 1/14.
       const compactDate=line.match(/^\s*1(1[4-9]|2[0-9]|30|31)\s+(.*)$/);
-      if(!compactDate)continue;day=Number(compactDate[1]);tail=compactDate[2].toUpperCase();
+      if(!compactDate)continue;detectedDateMonths.add(1);day=Number(compactDate[1]);tail=compactDate[2].toUpperCase();
      }
      if(day<1||day>31)continue;
      let code="";
@@ -654,11 +654,22 @@ async function readStructuredScreenshots(){
     }
    }finally{URL.revokeObjectURL(url);}
   }
+  if(!detectedMonth){
+   const months=[...detectedDateMonths];
+   if(months.length===1)detectedMonth=months[0];
+  }
   if(!detectedYear||!detectedMonth){
-   const answer=prompt("截圖中無法可靠讀取年月，請輸入年月（YYYY-MM），例如 2027-01：");
-   const m=answer&&answer.match(/^(20\d{2})[-/](0?[1-9]|1[0-2])$/);
-   if(!m)throw new Error("年月未確認，本次未匯入。請重新分析並輸入 YYYY-MM。");
-   detectedYear=Number(m[1]);detectedMonth=Number(m[2]);
+   throw new Error("無法從日期辨識出唯一月份；請確認截圖包含完整日期欄位。");
+  }
+  let inferredYear=false;
+  if(!detectedYear){
+   // Prefer the month/year already active in the calendar (e.g. a previously selected 2027/01).
+   if(monthlyMonth===detectedMonth&&Number.isInteger(monthlyYear)&&monthlyYear>=2000)detectedYear=monthlyYear;
+   else{
+    const now=new Date();detectedYear=now.getFullYear();
+    if(detectedMonth<now.getMonth()+1)detectedYear++;
+   }
+   inferredYear=true;
   }
   const days=new Date(detectedYear,detectedMonth,0).getDate();
   monthlyYear=detectedYear;monthlyMonth=detectedMonth;monthlyCodes=Array(days).fill("");
@@ -672,7 +683,7 @@ async function readStructuredScreenshots(){
   renderMonthly();
   const unresolved=[];for(let d=1;d<=days;d++){const r=resolveMonthlyShift(monthlyCodes[d-1]);if(!monthlyCodes[d-1]||r.unknown)unresolved.push(d);}
   status.className=(missing.length||conflicts.length||unresolved.length)?"status warn":"status good";
-  status.textContent="已整理 "+detectedYear+"-"+String(detectedMonth).padStart(2,"0")+"：讀取 "+(days-missing.length-conflicts.length)+" / "+days+" 日；待確認 "+(missing.length+conflicts.length)+" 日。"+(missing.length?" 缺漏："+missing.join("、")+"。":"")+(conflicts.length?" 重複資料衝突："+conflicts.join("、")+"。":"");
+  status.textContent="已整理 "+detectedYear+"-"+String(detectedMonth).padStart(2,"0")+(inferredYear?"（年份依目前月曆／日期推定）":"")+"：讀取 "+(days-missing.length-conflicts.length)+" / "+days+" 日；待確認 "+(missing.length+conflicts.length)+" 日。"+(missing.length?" 缺漏："+missing.join("、")+"。":"")+(conflicts.length?" 重複資料衝突："+conflicts.join("、")+"。":"");
   const trace=$("trace2");if(trace)trace.textContent=traces.join("\n\n");
  }catch(e){status.className="status warn";status.textContent="LIST IMPORT ERROR · "+(e&&e.message?e.message:String(e));}
  finally{if(worker)await worker.terminate();button.disabled=false;}

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202320">
-<title>Personal Roster AI · Flight Operations V10.8</title>
+<title>Personal Roster AI · Flight Operations V10.9</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,7 +127,7 @@ body{padding-bottom:92px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.8.2</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.9</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -171,10 +171,11 @@ body{padding-bottom:92px}
   </div>
   <div class="ot-monthbar"><button id="otPrevMonth" type="button" aria-label="上一個月">‹</button><strong class="mono" id="otMonthLabel">MONTH</strong><button id="otNextMonth" type="button" aria-label="下一個月">›</button></div>
   <div class="ot-readout">
-   <div class="ot-total"><small>MONTHLY ACTUAL OVERTIME</small><strong id="otMonthTotal">0 小時 0 分鐘</strong><div class="ot-count" id="otMonthCount">0 筆紀錄</div></div>
+   <div class="ot-total"><small>MONTHLY ACTUAL OVERTIME / 本月累計</small><strong id="otMonthTotal">0 小時 0 分鐘</strong><div class="ot-count" id="otMonthCount">0 筆紀錄</div></div>
    <div class="ot-hud" aria-hidden="true"><div class="ot-hud-label">ACTUAL<br>TIME</div><div class="ot-hud-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ot-hud-code">H : M</div></div>
   </div>
-  <div class="ot-subbrand" style="margin-top:11px">SYSTEM DATA · MANUAL OVERTIME RECORDS ONLY</div>
+  <div class="ot-total" style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.12)"><small>PREVIOUS MONTH ACTUAL OVERTIME / 上個月結算</small><strong id="otPreviousMonthTotal" style="font-size:clamp(20px,5vw,28px);display:block;margin-top:7px">0 小時 0 分鐘</strong><div class="ot-count" id="otPreviousMonthLabel">上一個月 · 0 筆紀錄</div></div>
+  <div class="ot-subbrand" style="margin-top:11px">MONTHLY RESET · NEW MONTH STARTS AT ZERO / 歷史紀錄持續保留，不會因跨月而刪除。</div>
  </section>
  <section class="ot-panel">
   <div class="ot-panel-head"><h3 id="otFormTitle">＋ NEW LOG ENTRY</h3><span class="ot-panel-index">01 / INPUT</span></div>
@@ -719,11 +720,17 @@ function saveOvertimeEntries(){localStorage.setItem(OT_STORAGE_KEY,JSON.stringif
 function formatMinutes(total){const h=Math.floor(total/60),m=total%60;return `${h} 小時 ${m} 分鐘`;}
 function renderOvertime(){
  const monthKey=`${overtimeViewYear}-${String(overtimeViewMonth).padStart(2,"0")}`;
- const list=overtimeEntries.filter(x=>x.date.startsWith(monthKey)).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+ const prevDate=new Date(overtimeViewYear,overtimeViewMonth-2,1);
+ const prevKey=`${prevDate.getFullYear()}-${String(prevDate.getMonth()+1).padStart(2,"0")}`;
+ const list=overtimeEntries.filter(x=>x.date.startsWith(monthKey)).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
+ const previousList=overtimeEntries.filter(x=>x.date.startsWith(prevKey));
  const total=list.reduce((sum,x)=>sum+x.minutes,0);
+ const previousTotal=previousList.reduce((sum,x)=>sum+x.minutes,0);
  $("otMonthLabel").textContent=`${overtimeViewYear} / ${String(overtimeViewMonth).padStart(2,"0")}`;
  $("otMonthTotal").textContent=formatMinutes(total);
  $("otMonthCount").textContent=`${list.length} 筆實際加班紀錄 · ${total} 分鐘`;
+ $("otPreviousMonthTotal").textContent=formatMinutes(previousTotal);
+ $("otPreviousMonthLabel").textContent=`${prevDate.getFullYear()} / ${String(prevDate.getMonth()+1).padStart(2,"0")} · ${previousList.length} 筆紀錄`;
  $("otHistoryCount").textContent=String(list.length).padStart(2,"0");
  if(!list.length){$("otHistory").innerHTML='<div class="ot-log-empty">目前月份尚無實際加班紀錄。</div>';return;}
  $("otHistory").innerHTML=list.map(x=>`<div class="ot-entry"><div class="ot-entry-main"><div class="ot-entry-date">${x.date.replaceAll("-"," / ")}</div><div class="ot-entry-duration">${formatMinutes(x.minutes)}</div></div><div class="ot-entry-actions"><button type="button" data-ot-edit="${x.id}">EDIT</button><button type="button" data-ot-delete="${x.id}">DELETE</button></div></div>`).join("");
@@ -750,6 +757,9 @@ document.querySelectorAll("[data-ot-min]").forEach(b=>b.addEventListener("click"
 $("otPrevMonth").addEventListener("click",()=>{overtimeViewMonth--;if(overtimeViewMonth<1){overtimeViewMonth=12;overtimeViewYear--;}renderOvertime();});
 $("otNextMonth").addEventListener("click",()=>{overtimeViewMonth++;if(overtimeViewMonth>12){overtimeViewMonth=1;overtimeViewYear++;}renderOvertime();});
 loadOvertimeEntries();$("otDate").value=localISODate();renderOvertime();
+function syncOvertimeToCurrentMonth(){const now=new Date();const y=now.getFullYear(),m=now.getMonth()+1;if(overtimeViewYear!==y||overtimeViewMonth!==m){overtimeViewYear=y;overtimeViewMonth=m;renderOvertime();}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncOvertimeToCurrentMonth();});
+window.addEventListener("focus",syncOvertimeToCurrentMonth);
 
 (async()=>{try{const saved=await loadSnapshot();if(saved&&Array.isArray(saved.page1)&&Array.isArray(saved.page2)){renderRoster(saved.page1,saved.page2,saved.pageCount||2,saved.fileName||'',true);if(saved.version!==8){try{await saveSnapshot({...saved,version:8});}catch(e){}}$('status').textContent='LOCAL LOG RESTORED / '+(saved.fileName||'SAVED ROSTER')+' / REUPLOAD ONLY TO UPDATE_';}}catch(e){$('status').className='status warn';$('status').textContent='SAVED LOG COULD NOT BE RESTORED / '+e.message;}})();
 </script>

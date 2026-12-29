@@ -10,7 +10,7 @@
 <meta name="application-name" content="Personal Roster AI">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>Personal Roster AI · Flight Operations V10.19</title>
+<title>Personal Roster AI · Flight Operations V10.20</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,8 +31,8 @@ main{max-width:760px;margin:auto;padding:16px 14px 40px}.hero{background:var(--p
 @media(min-width:620px){main{padding-left:22px;padding-right:22px}.panel{padding:20px}.navtile{min-height:98px}}
 
 
-/* V10.19 DATE CALCULATOR */
-.next-duty{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#1c211c}.next-duty-label{font:10px var(--mono);letter-spacing:.5px;color:var(--muted)}.next-duty strong{font:700 13px var(--mono);color:var(--lime);text-align:right}.date-page{max-width:760px;margin:0 auto;padding:18px 14px 110px}
+/* V10.20 DATE CALCULATOR */
+.next-duty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#1c211c;min-height:48px}.next-duty-label{font:700 11px var(--mono);letter-spacing:1.1px;color:var(--muted);white-space:nowrap}.next-duty strong{font:700 14px var(--mono);color:var(--lime);text-align:right;line-height:1.35}.date-page{max-width:760px;margin:0 auto;padding:18px 14px 110px}
 .date-page[hidden]{display:none!important}
 .date-hero{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:12px}
 .date-today{font:700 clamp(25px,7vw,34px) var(--mono);color:var(--lime);margin-top:8px}
@@ -159,10 +159,10 @@ body{overflow-anchor:none;overscroll-behavior-y:none;-webkit-overflow-scrolling:
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.19</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.20</div></div></div>
 <main>
 <div id="dailyPage">
-<section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div id="nextDuty" class="next-duty"><span class="next-duty-label">NEXT DUTY · 隔日班別</span><strong id="nextDutyValue">等待月班表</strong></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
+<section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div id="nextDuty" class="next-duty"><span class="next-duty-label">NEXT DUTY</span><strong id="nextDutyValue">等待月班表</strong></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
 <section class="panel" id="personal"><div class="panel-head"><h3>MY SHIFT / TODAY</h3><span class="num">01</span></div><div class="empty">尚無派遣資料。首次匯入 PDF 後，資料會保存在這台 iPhone；下次開啟自動載入。</div></section>
 <nav class="quicklinks"><a href="#crew">CREW</a><a href="#flights">FLIGHT</a><a href="#duties">MY DUTY</a><a href="#supervision">CONTROL</a></nav>
 <section class="panel upload-panel"><div class="panel-head"><h3>UPDATE ROSTER / PDF</h3><span class="num">IMPORT</span></div><p class="hint">首次使用或要更新日期時，選擇 LINE 儲存到 iPhone「檔案」的 PDF。分析結果會保存在這台 iPhone 的 Safari，直到下一次匯入。</p><div class="filebox"><input id="pdfFile" type="file" accept="application/pdf"></div><button class="action" id="analyse" disabled>READ PDF / UPDATE LOG</button><div class="status" id="status">AWAITING PDF_</div></section>
@@ -244,11 +244,6 @@ body{overflow-anchor:none;overscroll-behavior-y:none;-webkit-overflow-scrolling:
   <div class="date-row"><div><div class="date-country">🌐 ALL VISA-FREE VISITORS</div></div><div class="date-threshold" id="passportValidityDate">—<small>護照效期須至少至此日期</small></div></div>
  </section>
  <section class="panel">
-  <div class="panel-head"><h3>ENTRY DATE THRESHOLD</h3><span class="num">01 / STAY</span></div>
-  <p class="hint">顯示「入境日期應在此日期之後」的門檻。以入境翌日起算停留天數。</p>
-  <div id="dateCountryRows"></div>
- </section>
- <section class="panel">
   <div class="panel-head"><h3>DEPARTURE TODAY</h3><span class="num">02 / CHECK</span></div>
   <div id="dateDueRows"></div>
   <p class="date-note">若旅客於下列日期入境，今天就是其免簽停留期限最後一天，須於今日結束前離境。實際期限仍以旅客入境許可及移民署紀錄為準。</p>
@@ -325,11 +320,10 @@ function renderNextDuty(){
  const today=taipeiDateOnly();const next=new Date(today);next.setDate(next.getDate()+1);
  if(!monthlyCodes.length||monthlyYear!==next.getFullYear()||monthlyMonth!==next.getMonth()+1){el.textContent="請先載入本月班表";return;}
  const code=monthlyCodes[next.getDate()-1]||"";const r=resolveMonthlyShift(code);
- const label=`${next.getMonth()+1}/${next.getDate()} · `;
- if(!code){el.textContent=label+"待確認";return;}
- if(r.rest){el.textContent=label+"OFF / 休假";return;}
- if(r.unknown){el.textContent=label+code+" · 待確認";return;}
- el.textContent=label+code+" · "+r.time;
+ if(!code){el.textContent="待確認";return;}
+ if(r.rest){el.textContent="OFF / 休假";return;}
+ if(r.unknown){el.textContent=code+" · 待確認";return;}
+ el.textContent=code+" · "+r.time;
 }
 function renderPersonal(staff,meta){const p=staff.find(x=>x.name===TARGET)||staff.find(x=>isTarget(x.name));if(!p){
  $("personal").innerHTML='<div class="panel-head"><h3>PERSONAL SHIFT</h3><span class="num">01</span></div><div class="empty">未能從第 1 頁班表辨識許方綾。請核對原始 PDF，資料不會猜測。</div>';

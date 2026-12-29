@@ -127,7 +127,7 @@ body{padding-bottom:92px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.8</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.8.2</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -145,7 +145,7 @@ body{padding-bottom:92px}
 <div id="monthlyPage" hidden>
 <section class="panel">
  <div class="panel-head"><h3>MONTHLY ROSTER / MY CALENDAR</h3><span class="num">06</span></div>
- <p class="hint">V10.8：優先上傳已整理成「日期／星期／班別」的文字表格截圖，可一次選取多張；系統合併日期、查詢班別時間並產生月曆。原始公司密集班表圖片仍保留舊辨識入口。</p>
+ <p class="hint">V10.8.2：優先上傳已整理成「日期／星期／班別」的文字表格截圖，可一次選取多張；系統合併日期、查詢班別時間並產生月曆。原始公司密集班表圖片仍保留舊辨識入口。</p>
  <div class="filebox"><label for="structuredImages">UPLOAD DATE / SHIFT LIST SCREENSHOTS（可多選）</label><input id="structuredImages" type="file" accept="image/*" multiple></div>
  <button class="action" id="readStructured">READ LIST SCREENSHOTS / BUILD CALENDAR</button>
  <div class="status" id="structuredStatus">AWAITING DATE / SHIFT LIST SCREENSHOTS_</div>
@@ -658,13 +658,19 @@ async function readStructuredScreenshots(){
    const months=[...detectedDateMonths];
    if(months.length===1)detectedMonth=months[0];
   }
-  if(!detectedYear||!detectedMonth){
-   throw new Error("無法從日期辨識出唯一月份；請確認截圖包含完整日期欄位。");
+  // Reuse the currently displayed calendar month when OCR misses the screenshot heading.
+  if(!detectedMonth){
+   const titleText=String($("monthTitle")?.textContent||"");
+   const titleMatch=titleText.match(/(20\d{2})\s*\/\s*(0?[1-9]|1[0-2])/);
+   if(titleMatch){detectedYear=Number(titleMatch[1]);detectedMonth=Number(titleMatch[2]);}
+   else if(Number.isInteger(monthlyMonth)&&monthlyMonth>=1&&monthlyMonth<=12)detectedMonth=monthlyMonth;
+  }
+  if(!detectedMonth){
+   throw new Error("無法確認月份。請先在月曆選定月份，再匯入日期清單；本次未寫入資料。");
   }
   let inferredYear=false;
   if(!detectedYear){
-   // Prefer the month/year already active in the calendar (e.g. a previously selected 2027/01).
-   if(monthlyMonth===detectedMonth&&Number.isInteger(monthlyYear)&&monthlyYear>=2000)detectedYear=monthlyYear;
+   if(Number.isInteger(monthlyYear)&&monthlyYear>=2000)detectedYear=monthlyYear;
    else{
     const now=new Date();detectedYear=now.getFullYear();
     if(detectedMonth<now.getMonth()+1)detectedYear++;
@@ -700,7 +706,7 @@ function showMainTab(which){
 $("tabDaily").addEventListener("click",()=>showMainTab("daily"));
 $("tabMonthly").addEventListener("click",()=>showMainTab("monthly"));
 $("tabOvertime").addEventListener("click",()=>showMainTab("overtime"));
-try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;renderMonthly();}}catch(e){}
+(async()=>{try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;await ensureShiftLookup();renderMonthly();}}catch(e){const status=$("structuredStatus");if(status){status.className="status warn";status.textContent="班別對照資料載入失敗："+(e&&e.message?e.message:String(e));}}})();
 
 // V10.1 FLIGHT DECK OVERTIME UI: manual entries only; stored separately from roster-derived overtime.
 const OT_STORAGE_KEY="personalRosterAI_actualOvertime_v10";

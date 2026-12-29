@@ -1,0 +1,13 @@
+{
+  "name": "Personal Roster AI",
+  "short_name": "Roster AI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171a18",
+  "theme_color": "#202320",
+  "icons": [
+    {"src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

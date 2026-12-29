@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202320">
-<title>Personal Roster AI · Flight Operations V10.10</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Personal Roster AI">
+<meta name="application-name" content="Personal Roster AI">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Personal Roster AI · Flight Operations V10.11</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,8 +83,8 @@ body{padding-bottom:92px}
 #overtimePage .ot-field input{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:52px;border:1px solid #526047;border-radius:10px;background:#111713;color:var(--ink);padding:0 12px;font-size:16px;line-height:normal;outline:none;-webkit-appearance:none;appearance:none}
 #overtimePage .ot-field input:focus{border-color:var(--lime);box-shadow:0 0 0 2px #c8f16920}
 #overtimePage .ot-field-date{grid-column:1/-1;width:100%;min-width:0}
-#overtimePage input[type=date]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:52px;padding:0 10px;color-scheme:dark;-webkit-appearance:none;appearance:none;text-align:left}
-#overtimePage input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-width:0}
+#overtimePage input[type=date]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:52px;padding:0 10px;color-scheme:dark;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+#overtimePage input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0 auto;min-width:0}
 #overtimePage input[type=date]::-webkit-calendar-picker-indicator{opacity:.8;filter:invert(85%) sepia(30%) saturate(700%) hue-rotate(30deg);margin:0 0 0 5px}
 #overtimePage .ot-quick-label{font:10px var(--mono);letter-spacing:1px;color:var(--muted);margin:14px 0 8px}
 #overtimePage .ot-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
@@ -127,7 +133,7 @@ body{padding-bottom:92px}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.10</div></div></div>
+<div class="topbar"><div class="brandline"><div><div class="eyebrow">GROUND OPERATIONS / PERSONAL FILE</div><h1>PERSONAL ROSTER AI</h1><div class="subline">許方綾｜DAILY DUTY RECORD</div></div><div class="status-chip">FLIGHT OPS · V10.11</div></div></div>
 <main>
 <div id="dailyPage">
 <section class="hero"><div class="hero-top"><span>PERSONAL FLIGHT RECORD</span><span class="live">● <span id="heroState">AWAITING LOG</span></span></div><div class="hero-date" style="margin-top:18px"><span id="recordDate">ROSTER DATE / WAITING</span><span class="hero-code" id="heroCode">—</span></div><div class="hero-time" id="heroTime">--:-- — --:--</div><div class="hero-foot"><span id="heroRole">POSITION / --</span><span id="heroHours">DUTY HOURS --:--</span><span class="ot" id="heroOT">OT --</span></div><div class="hero-band">YOUR DUTY · YOUR FLIGHT</div></section>
@@ -607,7 +613,7 @@ async function readStructuredScreenshots(){
    try{
     const img=new Image();img.src=url;await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;});
     const result=await worker.recognize(img);const txt=String(result.data.text||"");traces.push("--- "+files[fi].name+" ---\n"+txt);
-    const ym=txt.match(/(20\d{2})\s*(?:年|\/|-|\.)\s*(0?[1-9]|1[0-2])\s*(?:月)?/);
+    const ym=txt.match(/(20\d{2})\s*(?:年|\/|-|\.)\s*(1[0-2]|0?[1-9])(?=\s*(?:月|\b|$))\s*(?:月)?/);
     if(ym){detectedYear=Number(ym[1]);detectedMonth=Number(ym[2]);}
     const lines=txt.split(/\r?\n/);
     for(const line of lines){
@@ -653,7 +659,7 @@ async function readStructuredScreenshots(){
      const month=Number(dm[1]),day=Number(dm[2]);
      if(day<1||day>31||(detectedMonth&&month!==detectedMonth))continue;
      const existing=found.get(day);if(existing&&existing.code)continue;
-     const candidates=[lines[i].slice((dm.index||0)+dm[0].length),...lines.slice(i+1,Math.min(lines.length,i+7))];
+     const candidates=[lines[i].slice((dm.index||0)+dm[0].length),...lines.slice(i+1,Math.min(lines.length,i+12))];
      for(const candidate of candidates){
       const t=candidate.toUpperCase();let code="";
       if(/[特]/.test(t))code="特";

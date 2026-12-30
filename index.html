@@ -384,7 +384,10 @@ function traceText(rows){return rows.map(r=>`y=${r.y.toFixed(1)} | `+r.items.sor
 function renderRoster(page1,page2,pageCount=2,fileName="",restored=false){
  const staff=parseStaff(page1),self=renderPersonal(staff,page1),flights=parseFlights(page2);
  renderCrew(staff,self);renderFlights(flights);renderDuties(page2,self);renderSupervisors(staff);
- $('recordDate').textContent=getDateMeta(page1);$('trace1').textContent=traceText(page1);$('trace2').textContent=traceText(page2);
+ const importedDate=getDateMeta(page1);
+ const liveDate=taipeiTodayLabel();
+ $('recordDate').textContent=liveDate+(importedDate&&importedDate!=='ROSTER DATE / IMPORTED'&&importedDate!==liveDate?` · 班表資料 ${importedDate}`:'');
+ $('trace1').textContent=traceText(page1);$('trace2').textContent=traceText(page2);
  const warnings=[];if(!self)warnings.push('本人班表未辨識（請核對第一頁員工區塊）');if(!flights.length)warnings.push('航班表未辨識');if(flights.length&&!flights.some(f=>Object.values(f.cells).some(isTarget)))warnings.push('未在航班欄位找到方綾');
  $('quality').innerHTML=`<div class="pills"><span class="pill green">${staff.length} STAFF ROWS</span><span class="pill">${flights.length} FLIGHT ROWS</span><span class="pill">${pageCount} PAGES</span></div><div class="${warnings.length?'warning':'empty'}">${warnings.length?warnings.map(esc).join('；'):'主要欄位已解析。仍請以原始派遣表核對人名及工作指派。'}</div>`;
  $('status').className='status good';$('status').textContent=(restored?'RESTORED FROM THIS IPHONE / ':'ROSTER LOADED / ')+`${pageCount} PAGE(S) / ${staff.length} STAFF ROWS / ${flights.length} FLIGHTS${fileName?' / '+fileName:''}_`;
@@ -821,6 +824,12 @@ function taipeiDateOnly(){
  return new Date(Number(v.year),Number(v.month)-1,Number(v.day));
 }
 function dateISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function taipeiTodayLabel(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",weekday:"short"}).formatToParts(new Date());
+ const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ const weekdays={Mon:"星期一",Tue:"星期二",Wed:"星期三",Thu:"星期四",Fri:"星期五",Sat:"星期六",Sun:"星期日"};
+ return `${Number(v.month)} / ${Number(v.day)}　${weekdays[v.weekday]||""}`;
+}
 function dateLabel(d){return `${d.getMonth()+1}/${String(d.getDate()).padStart(2,"0")}`;}
 function renderDateCalculator(){
  const today=taipeiDateOnly();
@@ -836,10 +845,8 @@ function renderDateCalculator(){
 renderDateCalculator();
 // Recheck the Taiwan calendar date periodically; refresh exactly when the date rolls over at 00:00 Asia/Taipei.
 let lastTaipeiDateKey=dateISO(taipeiDateOnly());
-setInterval(()=>{const key=dateISO(taipeiDateOnly());if(key!==lastTaipeiDateKey){lastTaipeiDateKey=key;renderDateCalculator();}},15000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){const key=dateISO(taipeiDateOnly());if(key!==lastTaipeiDateKey)lastTaipeiDateKey=key;renderDateCalculator();}});
-// Refresh the date display when the page becomes visible again, including after midnight.
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderDateCalculator();});
+setInterval(()=>{const key=dateISO(taipeiDateOnly());if(key!==lastTaipeiDateKey){lastTaipeiDateKey=key;renderDateCalculator();const rd=$("recordDate");if(rd){const imported=(rd.textContent.split("· 班表資料 ")[1]||"");rd.textContent=taipeiTodayLabel()+(imported?` · 班表資料 ${imported}`:"");}}},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){const key=dateISO(taipeiDateOnly());if(key!==lastTaipeiDateKey)lastTaipeiDateKey=key;renderDateCalculator();const rd=$("recordDate");if(rd){const imported=(rd.textContent.split("· 班表資料 ")[1]||"");rd.textContent=taipeiTodayLabel()+(imported?` · 班表資料 ${imported}`:"");}}});
 
 (async()=>{try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;await ensureShiftLookup();renderMonthly();renderNextDuty();}}catch(e){const status=$("structuredStatus");if(status){status.className="status warn";status.textContent="班別對照資料載入失敗："+(e&&e.message?e.message:String(e));}}})();
 

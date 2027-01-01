@@ -434,6 +434,8 @@ function canonicalMonthlyCode(value){
 }
 function resolveMonthlyShift(code){
  const raw=canonicalMonthlyCode(code);
+ // User-confirmed company shift mapping: W19T = 19:00–04:00.
+ if(raw==="W19T")return {display:raw,raw,time:"19:00–04:00",hours:9,ot:1};
  if(!raw)return {display:"待確認",raw,time:"待確認",hours:0,ot:0,unknown:true};
  if(raw==="@"||raw==="OFF"||raw==="休")return {display:"休",raw,time:"",hours:0,ot:0,rest:true};
  if(raw==="特")return {display:"特",raw,time:"",hours:0,ot:0,rest:true,specialLeave:true};
@@ -845,10 +847,10 @@ function renderDateCalculator(){
 renderDateCalculator();
 // Recheck the Taiwan calendar date periodically; refresh exactly when the date rolls over at 00:00 Asia/Taipei.
 let lastTaipeiDateKey=dateISO(taipeiDateOnly());
-setInterval(()=>{const key=dateISO(taipeiDateOnly());if(key!==lastTaipeiDateKey){lastTaipeiDateKey=key;renderDateCalculator();const rd=$("recordDate");if(rd){const imported=(rd.textContent.split("· 班表資料 ")[1]||"");rd.textContent=taipeiTodayLabel()+(imported?` · 班表資料 ${imported}`:"");}}},15000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){const key=dateISO(taipeiDateOnly());if(key!==lastTaipeiDateKey)lastTaipeiDateKey=key;renderDateCalculator();const rd=$("recordDate");if(rd){const imported=(rd.textContent.split("· 班表資料 ")[1]||"");rd.textContent=taipeiTodayLabel()+(imported?` · 班表資料 ${imported}`:"");}}});
+setInterval(()=>{const key=dateISO(taipeiDateOnly());if(key!==lastTaipeiDateKey){lastTaipeiDateKey=key;renderDateCalculator();renderNextDuty();const rd=$("recordDate");if(rd){const imported=(rd.textContent.split("· 班表資料 ")[1]||"");rd.textContent=taipeiTodayLabel()+(imported?` · 班表資料 ${imported}`:"");}}},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){const key=dateISO(taipeiDateOnly());if(key!==lastTaipeiDateKey)lastTaipeiDateKey=key;renderDateCalculator();renderNextDuty();const rd=$("recordDate");if(rd){const imported=(rd.textContent.split("· 班表資料 ")[1]||"");rd.textContent=taipeiTodayLabel()+(imported?` · 班表資料 ${imported}`:"");}}});
 
-(async()=>{try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=m.year;monthlyMonth=m.month;monthlyCodes=m.codes;await ensureShiftLookup();renderMonthly();renderNextDuty();}}catch(e){const status=$("structuredStatus");if(status){status.className="status warn";status.textContent="班別對照資料載入失敗："+(e&&e.message?e.message:String(e));}}})();
+(async()=>{try{const m=JSON.parse(localStorage.getItem("personalRosterAI_monthly")||"null");if(m&&Array.isArray(m.codes)){monthlyYear=Number(m.year);monthlyMonth=Number(m.month);monthlyCodes=m.codes;const today=taipeiDateOnly();if(monthlyMonth===today.getMonth()+1&&monthlyYear!==today.getFullYear()){monthlyYear=today.getFullYear();localStorage.setItem("personalRosterAI_monthly",JSON.stringify({year:monthlyYear,month:monthlyMonth,codes:monthlyCodes}));}await ensureShiftLookup();renderMonthly();renderNextDuty();}}catch(e){const status=$("structuredStatus");if(status){status.className="status warn";status.textContent="班別對照資料載入失敗："+(e&&e.message?e.message:String(e));}}})();
 
 
 // V10.1 FLIGHT DECK OVERTIME UI: manual entries only; stored separately from roster-derived overtime.
